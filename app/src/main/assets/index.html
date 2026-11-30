@@ -231,6 +231,7 @@ a{color:var(--c)}
         <table>
           <tr><td>Soneca</td><td>Para o som e toca de novo depois de 5, 10 ou 15 minutos (escolha na aba Alarmes)</td></tr>
           <tr><td>Desligar</td><td>Encerra o alarme até o próximo dia programado</td></tr>
+          <tr><td>Tela desligada</td><td>No app Android a rádio continua tocando com a tela apagada (aparece uma notificação com o botão Parar), e o alarme acende a tela e toca na hora</td></tr>
           <tr><td>Sem internet</td><td>Se a rádio não tocar em 15 segundos, toca o bipe no lugar</td></tr>
           <tr><td>Sino no canto da tela</td><td>Mostra a hora do próximo alarme ligado</td></tr>
         </table>
@@ -273,7 +274,7 @@ a{color:var(--c)}
 'use strict';
 const $=id=>document.getElementById(id);
 const BRIDGE=window.AndroidApp||null;
-const APP_VERSION='1.2';
+const APP_VERSION='1.3';
 const MOON='<svg class=ic viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>',BELL='<svg class=ic viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8a2.5 2.5 0 0 0 2.4 2zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>';
 
 /* ---------- configurações ---------- */
@@ -415,19 +416,34 @@ function applyLook(){
 }
 
 /* ---------- rádio ---------- */
-const au=$('au');let playing=null,retry=0,sleepEnd=0,fadeTimer=null,radioState='';
-function setVol(v){au.volume=Math.max(0,Math.min(1,v/100))}
+// No APK a rádio toca por um serviço nativo do Android (continua com a tela desligada).
+const NATIVE=!!(BRIDGE&&BRIDGE.playRadio);
+const au=$('au');let playing=null,retry=0,sleepEnd=0,fadeTimer=null,radioState='',nState='';
+const clamp01=v=>Math.max(0,Math.min(1,v));
+const RA={
+  play(url,name,v){if(NATIVE){nState='connecting';try{BRIDGE.playRadio(url,name||'',clamp01(v))}catch(e){}}else{au.src=url;au.volume=clamp01(v);au.play().catch(()=>{})}},
+  stop(){if(NATIVE){try{BRIDGE.stopRadio()}catch(e){}nState=''}else{au.pause();au.removeAttribute('src');au.load()}},
+  vol(v){if(NATIVE){try{BRIDGE.setVolume(clamp01(v))}catch(e){}}else au.volume=clamp01(v)},
+  ok(){return NATIVE?nState==='playing':(!au.paused&&au.readyState>=3)}
+};
+function setVol(v){RA.vol(v/100)}
 function playRadio(k){
   const r=S.radios.find(x=>x.k===k);if(!r)return;
   clearInterval(fadeTimer);playing=k;S.last=k;save();retry=0;radioState='conectando…';
-  au.src=r.u;setVol(S.vol);au.play().catch(()=>{});buildBot();indicators();
+  RA.play(r.u,r.n,S.vol/100);buildBot();indicators();
 }
-function stopRadio(){playing=null;clearInterval(fadeTimer);au.pause();au.removeAttribute('src');au.load();sleepEnd=0;radioState='';buildBot();indicators()}
+function stopRadio(){playing=null;clearInterval(fadeTimer);RA.stop();sleepEnd=0;if(NATIVE)try{BRIDGE.setSleep(0)}catch(e){};radioState='';buildBot();indicators()}
 au.addEventListener('playing',()=>{radioState='';indicators()});
-au.addEventListener('error',()=>{if(!playing||alarmOn)return;if(retry<3){retry++;radioState='reconectando…';indicators();setTimeout(()=>{if(playing){au.src=au.src;au.play().catch(()=>{})}},3000)}else{radioState='sem sinal';indicators()}});
-au.addEventListener('stalled',()=>{if(playing&&!alarmOn){setTimeout(()=>{if(playing&&au.readyState<3){au.load();au.play().catch(()=>{})}},8000)}});
-function setSleep(min){sleepEnd=min?Date.now()+min*60000:0;indicators();buildTop()}
+au.addEventListener('error',()=>{if(NATIVE||!playing||alarmOn)return;if(retry<3){retry++;radioState='reconectando…';indicators();setTimeout(()=>{if(playing){au.src=au.src;au.play().catch(()=>{})}},3000)}else{radioState='sem sinal';indicators()}});
+au.addEventListener('stalled',()=>{if(!NATIVE&&playing&&!alarmOn){setTimeout(()=>{if(playing&&au.readyState<3){au.load();au.play().catch(()=>{})}},8000)}});
+// avisos do serviço nativo
+window.__rrNative=ev=>{nState=ev;if(alarmOn)return;
+  if(ev==='playing')radioState='';else if(ev==='retry')radioState='reconectando…';else if(ev==='fail')radioState='sem sinal';
+  else if(ev==='stopped'&&playing){playing=null;sleepEnd=0;radioState='';buildBot();buildTop()}
+  indicators()};
+function setSleep(min){sleepEnd=min?Date.now()+min*60000:0;if(NATIVE)try{BRIDGE.setSleep(sleepEnd)}catch(e){};indicators();buildTop()}
 function sleepCheck(){
+  if(NATIVE)return; // no APK o próprio serviço abaixa o volume e desliga
   if(sleepEnd&&playing&&Date.now()>=sleepEnd){sleepEnd=0;let v=au.volume;const st=v/20;
     clearInterval(fadeTimer);fadeTimer=setInterval(()=>{v-=st;if(v<=0){clearInterval(fadeTimer);stopRadio()}else au.volume=v},1000);}
 }
@@ -440,38 +456,47 @@ const beepEl=$('beep');
   buf.setUint32(24,sr,true);buf.setUint32(28,sr*2,true);buf.setUint16(32,2,true);buf.setUint16(34,16,true);ws(36,'data');buf.setUint32(40,n*2,true);
   for(let i=0;i<n;i++){const t=i/sr;const on=(t<.15)||(t>.25&&t<.4);const v=on?Math.sin(2*Math.PI*1000*t)*.8*Math.min(1,(on?1:0)):0;buf.setInt16(44+i*2,v*32767,true)}
   beepEl.src=URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));})();
-let alarmOn=null,rampT=null,ringStart=0,snoozeUntil=0,snoozeIdx=-1,lastFire='',fallbackT=null,wasPlaying=null;
+let alarmOn=null,rampT=null,ringStart=0,snoozeUntil=0,snoozeIdx=-1,lastFire='',fallbackT=null,wasPlaying=null,lastSched='';
+const minuteKey=d=>p2(d.getHours())+':'+p2(d.getMinutes())+d.toDateString();
 function fire(i){
-  const a=S.alarms[i];alarmOn={i,a};ringStart=Date.now();alarmBoost=true;applyLook();hideCtl();$('cfg').classList.remove('show');
-  wasPlaying=playing;$('alarm').classList.add('show');$('alSnooze').textContent=`Soneca ${a.snooze} min`;
+  const a=S.alarms[i];if(!a)return;alarmOn={i,a};lastFire=minuteKey(new Date());ringStart=Date.now();alarmBoost=true;applyLook();hideCtl();$('cfg').classList.remove('show');
+  wasPlaying=playing;sleepEnd=0;if(NATIVE)try{BRIDGE.setSleep(0)}catch(e){};
+  $('alarm').classList.add('show');$('alSnooze').textContent=`Soneca ${a.snooze} min`;
   $('alTime').textContent=p2(new Date().getHours())+':'+p2(new Date().getMinutes());
   let level=5;const target=a.vol,step=(target-level)/Math.max(1,a.ramp);
-  const setL=()=>{const v=Math.max(0,Math.min(1,level/100));au.volume=v;beepEl.volume=v};
-  const useBeep=()=>{au.pause();beepEl.currentTime=0;beepEl.play().catch(()=>{});alarmOn.beep=true};
+  const setL=()=>{const v=clamp01(level/100);if(!alarmOn.beep)RA.vol(v);beepEl.volume=v};
+  const useBeep=()=>{RA.stop();alarmOn.beep=true;beepEl.currentTime=0;beepEl.play().catch(()=>{})};
   if(a.src==='beep'||!S.radios.find(r=>r.k===a.src))useBeep();
-  else{const r=S.radios.find(x=>x.k===a.src);playing=a.src;au.src=r.u;au.play().catch(()=>{});
-    fallbackT=setTimeout(()=>{if(alarmOn&&(au.paused||au.readyState<3))useBeep()},15000);}
+  else{const r=S.radios.find(x=>x.k===a.src);playing=a.src;RA.play(r.u,r.n,level/100);
+    fallbackT=setTimeout(()=>{if(alarmOn&&!RA.ok())useBeep()},15000);}
   setL();clearInterval(rampT);rampT=setInterval(()=>{level=Math.min(target,level+step);setL();
     if(Date.now()-ringStart>15*60000)stopAlarm();},1000);
+  indicators();
 }
 function endRing(){clearInterval(rampT);clearTimeout(fallbackT);beepEl.pause();$('alarm').classList.remove('show');alarmBoost=false;applyLook()}
-function stopAlarm(){if(!alarmOn)return;const radioAlarm=!alarmOn.beep&&alarmOn.a.src!=='beep';endRing();alarmOn=null;snoozeUntil=0;
-  if(!radioAlarm){if(!wasPlaying){au.pause()}}else{stopRadio()} setVol(S.vol);indicators()}
-function snooze(){if(!alarmOn)return;const m=alarmOn.a.snooze;snoozeIdx=alarmOn.i;snoozeUntil=Date.now()+m*60000;endRing();au.pause();playing=null;alarmOn=null;setVol(S.vol);buildBot();indicators()}
+function stopAlarm(){if(!alarmOn)return;endRing();alarmOn=null;snoozeUntil=0;stopRadio();setVol(S.vol);indicators()}
+function snooze(){if(!alarmOn)return;const m=alarmOn.a.snooze;snoozeIdx=alarmOn.i;snoozeUntil=Date.now()+m*60000;endRing();alarmOn=null;stopRadio();setVol(S.vol);indicators()}
 $('alStop').onclick=stopAlarm;$('alSnooze').onclick=snooze;
 function alarmCheck(now){
   if(alarmOn)return;
   if(snoozeUntil&&Date.now()>=snoozeUntil){snoozeUntil=0;fire(snoozeIdx);return;}
-  const hm=p2(now.getHours())+':'+p2(now.getMinutes()),key=hm+now.toDateString();
+  const hm=p2(now.getHours())+':'+p2(now.getMinutes()),key=minuteKey(now);
   if(key===lastFire)return;
-  S.alarms.forEach((a,i)=>{if(!alarmOn&&a.on&&a.time===hm&&a.days[now.getDay()]){lastFire=key;fire(i)}});
+  S.alarms.forEach((a,i)=>{if(!alarmOn&&a.on&&a.time===hm&&a.days[now.getDay()])fire(i)});
 }
+// alarme disparado pelo Android (tela desligada / app em segundo plano)
+window.__rrAlarm=i=>{if(alarmOn)return;const now=new Date();if(lastFire===minuteKey(now))return;
+  if(snoozeUntil&&i===snoozeIdx)snoozeUntil=0;fire(i)};
 function nextAlarm(){const now=new Date();let best=null;
-  S.alarms.forEach(a=>{if(!a.on||!a.days.some(Boolean))return;for(let d=0;d<8;d++){const t=new Date(now);t.setDate(now.getDate()+d);const[h,m]=a.time.split(':').map(Number);t.setHours(h,m,0,0);
-    if(t>now&&a.days[t.getDay()]){if(!best||t<best)best=t;break;}}});return best}
+  S.alarms.forEach((a,i)=>{if(!a.on||!a.days.some(Boolean))return;for(let d=0;d<8;d++){const t=new Date(now);t.setDate(now.getDate()+d);const[h,m]=a.time.split(':').map(Number);t.setHours(h,m,0,0);
+    if(t>now&&a.days[t.getDay()]){if(!best||t<best){best=t;best.idx=i}break;}}});return best}
+function syncNativeAlarm(){if(!NATIVE||!BRIDGE.scheduleAlarm)return;
+  let t=0,i=-1;if(snoozeUntil){t=snoozeUntil;i=snoozeIdx}else{const n=nextAlarm();if(n){t=n.getTime();i=n.idx}}
+  const k=t+'|'+i;if(k!==lastSched){lastSched=k;try{BRIDGE.scheduleAlarm(t,i)}catch(e){}}}
 
 /* ---------- indicadores ---------- */
 function indicators(){
+  syncNativeAlarm();
   const r=playing&&!alarmOn?S.radios.find(x=>x.k===playing):null;
   $('iRadio').textContent=r?('♪ '+r.n+(radioState?' · '+radioState:'')):'';
   $('iSleep').innerHTML=sleepEnd?(MOON+Math.ceil((sleepEnd-Date.now())/60000)+' min'):'';
