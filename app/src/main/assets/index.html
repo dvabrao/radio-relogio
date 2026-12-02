@@ -117,7 +117,7 @@ a{color:var(--c)}
   grid-template-columns:repeat(var(--pc,3),1fr);grid-auto-rows:1fr;transition:transform 2s linear,opacity .4s}
 body.pnl #panel{display:grid}
 body.pnl #stage,body.pnl #ind{display:none}
-.w{background:#0d0d0d;border:1px solid #1d1d1d;border-radius:calc(2.6*var(--u));padding:calc(2*var(--u)) calc(2.4*var(--u));display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;position:relative}
+.w{color:var(--c);background:#0d0d0d;border:1px solid #1d1d1d;border-radius:calc(2.6*var(--u));padding:calc(2*var(--u)) calc(2.4*var(--u));display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;position:relative}
 .wt{font-size:calc(2.3*var(--u));letter-spacing:.12em;text-transform:uppercase;opacity:.55;display:flex;align-items:center;gap:calc(1*var(--u));margin-bottom:calc(1*var(--u));white-space:nowrap}
 .wt .ic{width:calc(2.6*var(--u));height:calc(2.6*var(--u));margin:0}
 .wb{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
@@ -159,19 +159,36 @@ body.pnl #stage,body.pnl #ind{display:none}
 .nrow{display:flex;gap:8px;margin:6px 0;align-items:center}
 .nrow input{flex:1;background:#151515;color:#ddd;border:1px solid #333;border-radius:8px;padding:8px;font-size:15px;font-family:inherit}
 #cityRes .chip{margin:4px 4px 0 0}
+#wClk{cursor:pointer}
+#pSta{display:flex;flex-wrap:wrap;gap:calc(1*var(--u));justify-content:center;margin-top:calc(1.6*var(--u));overflow-y:auto;touch-action:pan-y}
+#pSta .pb{font-size:calc(2.4*var(--u));padding:calc(.9*var(--u)) calc(1.5*var(--u));font-weight:600}
+#pSta .pb.on{background:var(--c);color:#000}
+/* painel colorido durante o dia */
+body.col #wClk{--c:#ffb347;background:linear-gradient(160deg,#2a1c08,#0d0d0d 70%);border-color:#3a2a10}
+body.col #wWx{--c:#6cc8ff;background:linear-gradient(160deg,#0a2236,#0d0d0d 70%);border-color:#123048}
+body.col #wRad{--c:#ff7eb6;background:linear-gradient(160deg,#2e0f20,#0d0d0d 70%);border-color:#40182c}
+body.col #wTim{--c:#5ff0a0;background:linear-gradient(160deg,#0b2a1a,#0d0d0d 70%);border-color:#123a24}
+body.col #wNot{--c:#ffe066;background:linear-gradient(160deg,#2a240a,#0d0d0d 70%);border-color:#3a3212}
+body.col #wDev{--c:#c58cff;background:linear-gradient(160deg,#1f1230,#0d0d0d 70%);border-color:#2e1a44}
+body.col .w .wt{opacity:.85}
+body.col #panel{opacity:1}
+#wRad .pb.round{width:calc(7.5*var(--u));height:calc(7.5*var(--u))}
+#wRad .pb.round.main{width:calc(10*var(--u));height:calc(10*var(--u))}
+#wRad #pRState{margin:.3vmin 0 1vmin}
+#wRad .volbar{margin-top:calc(1.2*var(--u))}
 </style>
 </head>
 <body>
 <div id="stage"><div id="wander"><div id="clock"></div><div id="dline"></div><div id="wline"></div></div></div>
 <div id="ind"><span id="iRadio"></span><span id="iSleep"></span><span id="iAlarm"></span></div>
 <div id="panel">
-  <div class="w" id="wClk"><div class="wt">Hoje</div><div class="wb"><div id="pClock"></div><div id="pDate"></div><div id="pAlarm" class="dim"></div></div></div>
+  <div class="w" id="wClk"><div class="wt">Hoje <span class="dim" style="margin-left:auto;letter-spacing:0;text-transform:none">toque para o relógio grande</span></div><div class="wb"><div id="pClock"></div><div id="pDate"></div><div id="pAlarm" class="dim"></div></div></div>
   <div class="w" id="wWx"><div class="wt"><span id="pCity">Clima</span></div><div class="wb" id="pWx"><div class="dim">carregando o clima…</div></div></div>
-  <div class="w" id="wRad"><div class="wt">Rádio</div><div class="wb">
+  <div class="w" id="wRad"><div class="wt">Rádio</div><div class="wb" style="justify-content:flex-start">
     <div id="pRName"></div><div id="pRState" class="dim"></div>
-    <div class="prow"><button class="pb round" id="pPrev">⏮</button><button class="pb round main" id="pPlay">▶</button><button class="pb round" id="pNext">⏭</button></div>
-    <div class="prow" style="margin-top:1.6vmin"><button class="pb" id="pVolDn">− vol</button><button class="pb" id="pSleepB"></button><button class="pb" id="pVolUp">+ vol</button></div>
-    <div class="volbar"><i id="pVolBar"></i></div></div></div>
+    <div class="prow"><button class="pb round" id="pVolDn">−</button><button class="pb round main" id="pPlay">▶</button><button class="pb round" id="pVolUp">+</button><button class="pb" id="pSleepB"></button></div>
+    <div class="volbar"><i id="pVolBar"></i></div>
+    <div id="pSta"></div></div></div>
   <div class="w" id="wTim"><div class="wt">Timer</div><div class="wb">
     <div id="pTim" class="big">25:00</div><div id="pTimLbl" class="dim">parado</div>
     <div class="prow"><button class="pb" data-m="5">5</button><button class="pb" data-m="10">10</button><button class="pb" data-m="25">25</button><button class="pb" data-m="50">50</button></div>
@@ -261,6 +278,7 @@ body.pnl #stage,body.pnl #ind{display:none}
 
     <div class="pg" id="pPnl">
       <div class="it"><label>Abrir o app já no Painel</label><label class="sw"><input type="checkbox" id="cStartP"><span></span></label></div>
+      <div class="it"><label>Painel colorido durante o dia (à noite fica na cor do relógio)</label><label class="sw"><input type="checkbox" id="cPCol"><span></span></label></div>
       <div class="it"><label>Voltar sozinho para o relógio grande no modo noite</label><label class="sw"><input type="checkbox" id="cNightClk"><span></span></label></div>
       <div class="it" style="display:block"><label>Quadros que aparecem</label><div class="chips" id="wBox" style="margin-top:8px"></div></div>
       <div class="card"><h3>Clima</h3>
@@ -289,7 +307,7 @@ body.pnl #stage,body.pnl #ind{display:none}
           <tr><td>Pinça com dois dedos</td><td>Abrir os dedos aumenta a hora; fechar diminui</td></tr>
           <tr><td>Arrastar no lado esquerdo</td><td>Para cima clareia, para baixo escurece</td></tr>
           <tr><td>Arrastar no lado direito</td><td>Para cima aumenta o volume, para baixo diminui</td></tr>
-          <tr><td>Deslizar para o lado</td><td>Troca entre o relógio grande e o Painel de Mesa (bolinhas embaixo mostram a página)</td></tr>
+          <tr><td>Deslizar para o lado</td><td>Troca entre o relógio grande e o Painel de Mesa (bolinhas embaixo mostram a página). No Painel, tocar no quadro Hoje também volta para o relógio grande</td></tr>
           <tr><td>Botão voltar do Android</td><td>Toque duas vezes seguidas para sair do app</td></tr>
         </table>
       </div>
@@ -368,7 +386,7 @@ body.pnl #stage,body.pnl #ind{display:none}
 'use strict';
 const $=id=>document.getElementById(id);
 const BRIDGE=window.AndroidApp||null;
-const APP_VERSION='1.4';
+const APP_VERSION='1.5';
 const MOON='<svg class=ic viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>',BELL='<svg class=ic viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8a2.5 2.5 0 0 0 2.4 2zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>';
 
 /* ---------- configurações ---------- */
@@ -386,7 +404,7 @@ const RADIOS_DEF=[
 const mkAlarm=t=>({on:false,time:t,days:[0,1,1,1,1,1,0],src:'beep',vol:80,ramp:60,snooze:5});
 const DEF={font:'led',size:70,dateSize:40,sec:true,date:true,week:true,h24:true,sep:'.',drift:1,ghost:false,
   color:'#ffb347',bri:50,night:false,ns:'22:00',ne:'06:30',nbri:12,ncolor:'#ff4d4d',
-  vol:70,last:'DIAR',sleepDef:30,startPanel:false,nightClock:true,page:0,
+  vol:70,last:'DIAR',sleepDef:30,startPanel:false,pcolor:true,nightClock:true,page:0,
   widgets:{clk:1,wx:1,rad:1,tim:1,not:1,dev:1},city:{n:'Ribeirão Preto',lat:-21.1775,lon:-47.8103},notes:[],radios:RADIOS_DEF,alarms:[mkAlarm('06:30'),mkAlarm('07:00'),mkAlarm('08:00')]};
 let S;
 function load(){try{S=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(localStorage.getItem('rrd')||'{}'))}catch(e){S=JSON.parse(JSON.stringify(DEF))}
@@ -505,6 +523,7 @@ let lastScreen=-1;
 function applyLook(){
   const night=isNight()&&!alarmBoost,b=curBri()/100;
   document.documentElement.style.setProperty('--c',night&&S.ncolor?S.ncolor:S.color);
+  document.body.classList.toggle('col',!!S.pcolor&&!night);
   const op=BRIDGE?(.3+.7*b):(.04+.96*b);
   document.documentElement.style.setProperty('--op',op.toFixed(3));
   if(BRIDGE&&BRIDGE.setBrightness){const sb=Math.max(.01,b);if(Math.abs(sb-lastScreen)>.004){lastScreen=sb;try{BRIDGE.setBrightness(sb)}catch(e){}}}
@@ -648,7 +667,7 @@ let hudT;function hud(t,v,pct){$('hudT').textContent=t+': '+v;$('hudB').parentNo
 const pts=new Map();let g0=null;
 const stage=document.body;
 stage.addEventListener('pointerdown',e=>{
-  if(e.target.closest('#ctl .row,#cfg,#alarm,#panel button,#pNotes li'))return;
+  if(e.target.closest('#ctl .row,#cfg,#alarm,#panel button,#pNotes li,#wClk'))return;
   pts.set(e.pointerId,{x:e.clientX,y:e.clientY});unlockAudio();wake();
   if(pts.size===1)g0={type:'tap',x:e.clientX,y:e.clientY,t:Date.now(),side:e.clientX<innerWidth/2?'L':'R',bri:isNight()?S.nbri:S.bri,vol:S.vol};
   else if(pts.size===2){const[a,b]=[...pts.values()];g0={type:'pinch',d:Math.hypot(a.x-b.x,a.y-b.y),size:S.size};}
@@ -795,9 +814,13 @@ function paintWx(){
 // rádio no painel
 function stepRadio(dir){const i=Math.max(0,S.radios.findIndex(r=>r.k===(playing||S.last)));const n=S.radios[(i+dir+S.radios.length)%S.radios.length];playRadio(n.k);paintPanel()}
 $('pPlay').onclick=()=>{playing?stopRadio():playRadio(S.last||S.radios[0].k);paintPanel()};
-$('pPrev').onclick=()=>stepRadio(-1);$('pNext').onclick=()=>stepRadio(1);
+
 const volStep=d=>{S.vol=Math.max(0,Math.min(100,S.vol+d));if(!alarmOn)setVol(S.vol);save();paintPanel()};
 $('pVolDn').onclick=()=>volStep(-10);$('pVolUp').onclick=()=>volStep(10);
+$('wClk').onclick=()=>setPage(0,true);
+let staKey='';function paintSta(){const k=S.radios.map(r=>r.k).join()+'|'+playing;if(k===staKey)return;staKey=k;const box=$('pSta');box.innerHTML='';
+  S.radios.forEach(r=>{const x=document.createElement('button');x.className='pb'+(playing===r.k?' on':'');x.textContent=r.k;x.title=r.n;
+    x.onclick=()=>{playing===r.k?stopRadio():playRadio(r.k);paintPanel()};box.appendChild(x)})}
 $('pSleepB').onclick=()=>{$('bSleep').click();paintPanel()};
 // timer
 let tim={dur:25*60,left:25*60,end:0,run:false,ring:0};
@@ -844,7 +867,7 @@ function paintPanel(full){
   $('pRName').textContent=r?r.n:'—';$('pRState').textContent=playing?(radioState||'tocando agora'):'parada';
   $('pPlay').textContent=playing?'■':'▶';$('pPlay').classList.toggle('on',!!playing);
   const rem=sleepEnd?Math.ceil((sleepEnd-Date.now())/60000):0;$('pSleepB').innerHTML=MOON+(rem?rem+' min':'Timer');$('pSleepB').classList.toggle('on',!!rem);
-  $('pVolBar').style.width=S.vol+'%';
+  $('pVolBar').style.width=S.vol+'%';paintSta();
   if(full){paintWx();paintNotes();paintDev();paintTim()}
 }
 // movimento leve contra desgaste da tela
@@ -854,7 +877,7 @@ function panelMinute(){notesMidnight();loadWx();doPing();panelShift();
   if(S.nightClock){const n=isNight();if(n&&page===1){autoClock=true;setPage(0)}else if(!n&&autoClock&&page===0){autoClock=false;setPage(1)}}}
 // configurações do painel
 function fillPnl(){
-  bindCheck('cStartP','startPanel');bindCheck('cNightClk','nightClock');
+  bindCheck('cStartP','startPanel');bindCheck('cPCol','pcolor',applyLook);bindCheck('cNightClk','nightClock');
   const wb=$('wBox');wb.innerHTML='';
   WIDGETS.forEach(([k,n])=>{const c=document.createElement('button');c.className='chip'+(S.widgets[k]?' on':'');c.textContent=n;
     c.onclick=()=>{S.widgets[k]=S.widgets[k]?0:1;save();c.classList.toggle('on');layoutPanel()};wb.appendChild(c)});
