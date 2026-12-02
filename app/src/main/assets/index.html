@@ -144,11 +144,6 @@ body.pnl #stage,body.pnl #ind{display:none}
 .volbar i{display:block;height:100%;background:var(--c)}
 #pTim{font-size:calc(11*var(--u));text-align:center}
 #pTimLbl{text-align:center;font-size:calc(2.4*var(--u));margin-bottom:calc(1.2*var(--u))}
-#pNotes{list-style:none;margin:0;padding:0;overflow-y:auto;font-size:calc(2.9*var(--u));touch-action:pan-y}
-#pNotes li{display:flex;align-items:center;gap:calc(1.4*var(--u));padding:calc(1.1*var(--u)) 0;border-bottom:1px solid #1a1a1a;cursor:pointer}
-#pNotes li i{width:calc(3*var(--u));height:calc(3*var(--u));border:2px solid var(--c);border-radius:calc(.8*var(--u));flex:0 0 auto;font-style:normal;font-size:calc(2.4*var(--u));line-height:calc(2.6*var(--u));text-align:center}
-#pNotes li.done span{text-decoration:line-through;opacity:.4}
-#pNotes .empty{opacity:.5;font-size:calc(2.5*var(--u));cursor:default;border:0}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:calc(1.2*var(--u)) calc(2*var(--u));font-size:calc(2.9*var(--u));align-items:center}
 .kv b{font-weight:400;text-align:right;font-variant-numeric:tabular-nums}
 .batt{height:calc(2.4*var(--u));border:2px solid var(--c);border-radius:calc(.6*var(--u));position:relative;overflow:hidden}
@@ -159,6 +154,40 @@ body.pnl #stage,body.pnl #ind{display:none}
 .nrow{display:flex;gap:8px;margin:6px 0;align-items:center}
 .nrow input{flex:1;background:#151515;color:#ddd;border:1px solid #333;border-radius:8px;padding:8px;font-size:15px;font-family:inherit}
 #cityRes .chip{margin:4px 4px 0 0}
+@media (orientation:portrait){.w .hint::after,#wClk .hint::after{content:"⤢"!important}#panel.zoom .w.full .hint::after{content:"✕"!important}}
+#pSta{margin-top:calc(1*var(--u))!important;gap:calc(.8*var(--u))!important}
+#pSta .pb{padding:calc(.7*var(--u)) calc(1.4*var(--u))!important}
+.w.full #pSta .pb{padding:calc(1*var(--u)) calc(1.8*var(--u))!important}
+#wRad .wt{margin-bottom:0}
+.tmode{margin-bottom:calc(1.2*var(--u))}
+.tmode .pb{font-size:calc(2.2*var(--u));padding:calc(.7*var(--u)) calc(1.8*var(--u))}
+#wTim.cro #pTimPre,#wTim.cro #pTimPlus{display:none}
+#pAlms{display:flex;flex-direction:column;overflow-y:auto;touch-action:pan-y}
+.alr{display:flex;align-items:center;gap:calc(1.6*var(--u));padding:calc(1*var(--u)) 0;border-bottom:1px solid #1a1a1a;flex-wrap:wrap}
+.alr .t{font-size:calc(5.4*var(--u));font-weight:300;font-variant-numeric:tabular-nums;line-height:1}
+.alr.off .t,.alr.off .d{opacity:.4}
+.alr .d{font-size:calc(2.3*var(--u));flex:1;min-width:0;line-height:1.3}
+.alr .pb.tg{min-width:calc(10*var(--u));font-weight:700}
+.alr input[type=time]{background:rgba(0,0,0,.25);color:inherit;border:1px solid rgba(128,128,128,.5);border-radius:calc(1.2*var(--u));font-size:calc(4.4*var(--u));font-family:inherit;padding:calc(.4*var(--u)) calc(1*var(--u))}
+.alr .dys{display:flex;gap:calc(.8*var(--u));width:100%}
+.alr .dys .pb{flex:1;padding:calc(.8*var(--u)) 0;font-size:calc(2.4*var(--u))}
+#pAlNext{font-size:calc(2.4*var(--u));margin-top:calc(1.2*var(--u))}
+#panel{padding-bottom:calc(7*var(--u))}
+.w{cursor:pointer}
+.hint{margin-left:auto;letter-spacing:0;text-transform:none;font-size:.95em}
+.hint::after{content:'⤢ ampliar'}
+#panel.zoom .w{display:none!important}
+#panel.zoom .w.full{display:flex!important;grid-column:1/-1;grid-row:1/-1;--u:1.7vmin}
+@media (orientation:portrait){#panel.zoom .w.full{--u:1.5vmin}}
+#panel.zoom .w.full .hint::after{content:'toque para voltar ✕'}
+#wClk .hint::after{content:'toque para tela cheia'}
+.hrs{display:flex;gap:calc(1.4*var(--u));margin-top:calc(2*var(--u));justify-content:space-between;font-size:calc(2.2*var(--u));text-align:center}
+.hrs svg{width:calc(4.5*var(--u));height:calc(4.5*var(--u));display:block;margin:calc(.4*var(--u)) auto}
+.w.full .days4{grid-template-columns:repeat(6,1fr)}
+.w.full #pSta .pb{font-size:calc(2.2*var(--u));padding:calc(1*var(--u)) calc(1.8*var(--u))}
+#pCfg{position:fixed;right:calc(2.2*var(--u));bottom:calc(1*var(--u));z-index:16;display:none;background:#161616;color:var(--c);border:1px solid #2a2a2a;border-radius:50%;width:calc(5.4*var(--u));height:calc(5.4*var(--u));font-size:calc(3*var(--u));cursor:pointer;opacity:var(--op)}
+body.pnl #pCfg{display:block}
+body.col #pCfg{opacity:1}
 #wClk{cursor:pointer}
 #pSta{display:flex;flex-wrap:wrap;gap:calc(1*var(--u));justify-content:center;margin-top:calc(1.6*var(--u));overflow-y:auto;touch-action:pan-y}
 #pSta .pb{font-size:calc(2.4*var(--u));padding:calc(.9*var(--u)) calc(1.5*var(--u));font-weight:600}
@@ -169,14 +198,16 @@ body.col #wClk{background:linear-gradient(135deg,#ff9800,#f4511e 55%,#e91e63)}
 body.col #wWx{background:linear-gradient(160deg,#1565c0,#1e88e5 50%,#4fc3f7)}
 body.col #wRad{background:linear-gradient(135deg,#6a1b9a,#ab47bc 55%,#ec407a)}
 body.col #wTim{background:linear-gradient(135deg,#00897b,#43a047 60%,#9ccc65)}
-body.col #wNot{background:linear-gradient(135deg,#ffd54f,#ffb300 60%,#ff8f00);--c:#3e2a00;color:#3e2a00}
+body.col #wAlm{background:linear-gradient(135deg,#ffd54f,#ffb300 60%,#ff8f00);--c:#3e2a00;color:#3e2a00}
+body.col #wAlm .pb{background:rgba(255,255,255,.45);border-color:rgba(62,42,0,.25);color:#3e2a00}
+body.col #wAlm .pb.on{background:#3e2a00;color:#ffd54f}
+body.col .alr{border-bottom-color:rgba(62,42,0,.2)}
 body.col #wDev{background:linear-gradient(135deg,#283593,#3949ab 50%,#7e57c2)}
 body.col .w .wt{opacity:.9}
 body.col .w .dim{opacity:.85}
 body.col .w .pb{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff}
 body.col .w .pb.on{background:#fff;color:#222}
 body.col .volbar{background:rgba(255,255,255,.3)}
-body.col #pNotes li{border-bottom-color:rgba(62,42,0,.2)}
 body.col #pSta .pb{background:var(--sc);border:0;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 body.col #pSta .pb.on{background:var(--sc);color:#fff;box-shadow:0 0 0 calc(.5*var(--u)) #fff}
 body.col .batt{border-color:#fff}
@@ -198,26 +229,27 @@ body.col #panel{opacity:1}
 <div id="stage"><div id="wander"><div id="clock"></div><div id="dline"></div><div id="wline"></div></div></div>
 <div id="ind"><span id="iRadio"></span><span id="iSleep"></span><span id="iAlarm"></span></div>
 <div id="panel">
-  <div class="w" id="wClk"><div class="wt">Hoje <span class="dim" style="margin-left:auto;letter-spacing:0;text-transform:none">toque para o relógio grande</span></div><div class="wb"><div id="pClock"></div><div id="pDate"></div><div id="pAlarm" class="dim"></div></div></div>
-  <div class="w" id="wWx"><div class="wt"><span id="pCity">Clima</span></div><div class="wb" id="pWx"><div class="dim">carregando o clima…</div></div></div>
-  <div class="w" id="wRad"><div class="wt">Rádio</div><div class="wb" style="justify-content:flex-start">
+  <div class="w" id="wClk"><div class="wt">Hoje<span class="hint dim"></span></div><div class="wb"><div id="pClock"></div><div id="pDate"></div><div id="pAlarm" class="dim"></div></div></div>
+  <div class="w" id="wWx"><div class="wt"><span id="pCity">Clima</span><span class="hint dim"></span></div><div class="wb" id="pWx"><div class="dim">carregando o clima…</div></div></div>
+  <div class="w" id="wRad"><div class="wt">Rádio<span class="hint dim"></span></div><div class="wb" style="justify-content:flex-start">
     <div id="pRName"></div><div id="pRState" class="dim"></div>
     <div class="prow"><button class="pb round" id="pVolDn">−</button><button class="pb round main" id="pPlay">▶</button><button class="pb round" id="pVolUp">+</button><button class="pb" id="pSleepB"></button></div>
     <div class="volbar"><i id="pVolBar"></i></div>
     <div id="pSta"></div></div></div>
-  <div class="w" id="wTim"><div class="wt">Timer</div><div class="wb">
+  <div class="w" id="wTim"><div class="wt"><span id="pTimT">Timer</span><span class="hint dim"></span></div><div class="wb">
+    <div class="prow tmode"><button class="pb" id="pModeT">Timer</button><button class="pb" id="pModeC">Cronômetro</button></div>
     <div id="pTim" class="big">25:00</div><div id="pTimLbl" class="dim">parado</div>
-    <div class="prow"><button class="pb" data-m="5">5</button><button class="pb" data-m="10">10</button><button class="pb" data-m="25">25</button><button class="pb" data-m="50">50</button></div>
+    <div class="prow" id="pTimPre"><button class="pb" data-m="5">5</button><button class="pb" data-m="10">10</button><button class="pb" data-m="25">25</button><button class="pb" data-m="50">50</button></div>
     <div class="prow" style="margin-top:1.2vmin"><button class="pb" id="pTimGo">▶ Iniciar</button><button class="pb" id="pTimPlus">+1 min</button><button class="pb" id="pTimRst">Zerar</button></div></div></div>
-  <div class="w" id="wNot"><div class="wt">Lembretes</div><div class="wb" style="justify-content:flex-start"><ul id="pNotes"></ul></div></div>
-  <div class="w" id="wDev"><div class="wt">Aparelho</div><div class="wb"><div class="kv">
+  <div class="w" id="wAlm"><div class="wt">Alarmes<span class="hint dim"></span></div><div class="wb" style="justify-content:flex-start"><div id="pAlms"></div><div id="pAlNext" class="dim"></div></div></div>
+  <div class="w" id="wDev"><div class="wt">Aparelho<span class="hint dim"></span></div><div class="wb"><div class="kv">
     <span>Bateria</span><b id="pBat">—</b>
     <span></span><div class="batt"><i id="pBatBar"></i></div>
     <span>Internet</span><b id="pNet">—</b>
     <span>Resposta</span><b id="pPing">—</b>
     <span>Ligado há</span><b id="pUp">—</b></div></div></div>
 </div>
-<div id="dots"><i></i><i></i></div>
+<button id="pCfg" title="Configurações">⚙</button>
 <div id="hud"><div id="hudT"></div><div class="bar"><i id="hudB"></i></div></div>
 
 <div id="ctl">
@@ -293,20 +325,14 @@ body.col #panel{opacity:1}
     </div>
 
     <div class="pg" id="pPnl">
-      <div class="it"><label>Abrir o app já no Painel</label><label class="sw"><input type="checkbox" id="cStartP"><span></span></label></div>
       <div class="it"><label>Painel colorido durante o dia (à noite fica na cor do relógio)</label><label class="sw"><input type="checkbox" id="cPCol"><span></span></label></div>
-      <div class="it"><label>Voltar sozinho para o relógio grande no modo noite</label><label class="sw"><input type="checkbox" id="cNightClk"><span></span></label></div>
+      <div class="it"><label>À noite, voltar sozinho para o relógio grande (2 min sem toque)</label><label class="sw"><input type="checkbox" id="cNightClk"><span></span></label></div>
       <div class="it" style="display:block"><label>Quadros que aparecem</label><div class="chips" id="wBox" style="margin-top:8px"></div></div>
       <div class="card"><h3>Clima</h3>
         <div class="it"><label>Cidade</label><span id="cityNow" class="val" style="min-width:0"></span></div>
         <div class="nrow"><input id="cityQ" placeholder="Digite outra cidade"><button class="btn" id="cityGo" style="font-size:14px">Buscar</button></div>
         <div id="cityRes"></div>
         <p class="small">Previsão do Open-Meteo, gratuita e sem cadastro. Atualiza a cada 20 minutos.</p>
-      </div>
-      <div class="card"><h3>Lembretes</h3>
-        <div class="nrow"><input id="noteQ" placeholder="Novo lembrete (ex.: levar marmita)" maxlength="60"><button class="btn" id="noteAdd" style="font-size:14px">+ Adicionar</button></div>
-        <div id="noteList"></div>
-        <p class="small">No Painel, toque num lembrete para marcar como feito. Os feitos somem sozinhos à meia-noite.</p>
       </div>
     </div>
 
@@ -316,42 +342,44 @@ body.col #panel{opacity:1}
         <div class="scr">
           <div><b>↕</b>Arraste para cima ou para baixo<br><strong style="color:#eee">BRILHO</strong></div>
           <div><b>↕</b>Arraste para cima ou para baixo<br><strong style="color:#eee">VOLUME</strong></div>
-          <span class="mid">toque rápido = mostra os botões</span>
+          <span class="mid">no relógio grande, toque rápido = volta ao Painel</span>
         </div>
         <table>
-          <tr><td>Toque rápido</td><td>Mostra ou esconde os botões (somem sozinhos em 7 segundos)</td></tr>
+          <tr><td>Toque rápido no relógio grande</td><td>Volta para o Painel</td></tr>
           <tr><td>Pinça com dois dedos</td><td>Abrir os dedos aumenta a hora; fechar diminui</td></tr>
           <tr><td>Arrastar no lado esquerdo</td><td>Para cima clareia, para baixo escurece</td></tr>
           <tr><td>Arrastar no lado direito</td><td>Para cima aumenta o volume, para baixo diminui</td></tr>
-          <tr><td>Deslizar para o lado</td><td>Troca entre o relógio grande e o Painel de Mesa (bolinhas embaixo mostram a página). No Painel, tocar no quadro Hoje também volta para o relógio grande</td></tr>
+          <tr><td>Tocar num quadro do Painel</td><td>Abre aquele quadro em tela cheia. Tocar de novo (fora dos botões) volta para o Painel</td></tr>
+          <tr><td>Tocar no quadro Hoje</td><td>Abre o relógio grande. Um toque no relógio grande volta para o Painel</td></tr>
           <tr><td>Botão voltar do Android</td><td>Toque duas vezes seguidas para sair do app</td></tr>
         </table>
       </div>
       <div class="card" id="hPc">
         <h3>Computador <span class="tag">teclado e mouse</span></h3>
         <table>
-          <tr><td>Clique na tela</td><td>Mostra ou esconde os botões</td></tr>
+          <tr><td>Clique</td><td>Igual ao toque: abre um quadro, ou volta do relógio grande para o Painel</td></tr>
           <tr><td>Roda do mouse</td><td>Para cima aumenta a hora; para baixo diminui</td></tr>
           <tr><td>Tecla F</td><td>Liga ou desliga a tela cheia</td></tr>
           <tr><td>Barra de espaço</td><td>Toca ou para a rádio</td></tr>
           <tr><td>Setas ↑ e ↓</td><td>Volume</td></tr>
           <tr><td>Setas ← e →</td><td>Brilho</td></tr>
           <tr><td>Tecla P</td><td>Troca entre o relógio grande e o Painel de Mesa</td></tr>
-          <tr><td>Esc</td><td>Esconde os botões</td></tr>
+          <tr><td>Esc</td><td>Volta para o Painel</td></tr>
           <tr><td>Clicar e arrastar</td><td>Funciona igual ao toque: lado esquerdo brilho, lado direito volume</td></tr>
         </table>
       </div>
       <div class="card">
         <h3>Botões</h3>
         <table>
-          <tr><td>Tocar / Parar</td><td>Liga a última rádio ouvida ou desliga a que está tocando</td></tr>
+          <tr><td>▶ / ■ (quadro Rádio)</td><td>Liga a última rádio ouvida ou desliga a que está tocando</td></tr>
           <tr><td>DIAR, MLDY, JPNW…</td><td>Escolhe a rádio. Tocar de novo na mesma desliga</td></tr>
-          <tr><td>Timer</td><td>Desliga a rádio sozinha. Cada toque muda o tempo: 15, 30, 45, 60, 90, 120 min e desligado. O volume abaixa devagar no final</td></tr>
-          <tr><td>Painel / Relógio</td><td>Troca entre o relógio grande e o Painel de Mesa (clima, rádio, timer, lembretes e bateria)</td></tr>
-          <tr><td>Fonte</td><td>Troca o estilo dos números a cada toque</td></tr>
+          <tr><td>🌙 Dormir (quadro Rádio)</td><td>Para dormir: desliga a rádio sozinha. Cada toque muda o tempo: 15, 30, 45, 60, 90, 120 min e desligado. O volume abaixa devagar no final</td></tr>
+          <tr><td>⚙ (canto do Painel)</td><td>Abre as configurações</td></tr>
+          <tr><td>Quadro Timer / Cronômetro</td><td>Timer: contagem regressiva para o forno ou o fogão (5, 10, 25 ou 50 min, +1 min), apita no final. Cronômetro: conta o tempo para cima. Os dois correm ao mesmo tempo. Não mexem na rádio</td></tr>
+          <tr><td>Quadro Alarmes</td><td>Liga e desliga os 3 alarmes com um toque. Ampliado, dá para mudar a hora e os dias. Rádio do alarme e soneca ficam em ⚙ › Alarmes</td></tr>
+          <tr><td>Fonte do relógio</td><td>Em ⚙ › Relógio</td></tr>
           <tr id="hFull"><td>Tela cheia</td><td>Esconde as barras do navegador (só no computador; no app a tela já é cheia)</td></tr>
-          <tr><td>Engrenagem</td><td>Abre estas configurações</td></tr>
-        </table>
+                  </table>
       </div>
       <div class="card">
         <h3>Alarme</h3>
@@ -366,7 +394,7 @@ body.col #panel{opacity:1}
       <div class="card">
         <h3>Dicas</h3>
         <table>
-          <tr><td>Celular velho na mesa</td><td>Deixe no carregador, abra o Painel e ative "Abrir o app já no Painel" (aba Painel). Com o modo noite, ele volta sozinho para o relógio grande e escuro</td></tr>
+          <tr><td>Celular velho na mesa</td><td>Deixe no carregador. O app abre no Painel e, com o modo noite, volta sozinho para o relógio grande e escuro depois de 2 minutos sem toque</td></tr>
           <tr><td>Para dormir</td><td>Ligue o Modo noite (aba Cor e brilho): à noite o brilho cai e a cor pode mudar para vermelho ou âmbar</td></tr>
           <tr><td>Tablet sempre no app</td><td>Ative a Fixação de tela do Android (Configurações › Segurança) para ninguém sair do app sem querer</td></tr>
           <tr><td>No Windows</td><td>Desligue o protetor de tela; o relógio já pede para a tela não apagar</td></tr>
@@ -402,7 +430,7 @@ body.col #panel{opacity:1}
 'use strict';
 const $=id=>document.getElementById(id);
 const BRIDGE=window.AndroidApp||null;
-const APP_VERSION='1.6';
+const APP_VERSION='1.7';
 const MOON='<svg class=ic viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>',BELL='<svg class=ic viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8a2.5 2.5 0 0 0 2.4 2zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>';
 
 /* ---------- configurações ---------- */
@@ -421,9 +449,10 @@ const mkAlarm=t=>({on:false,time:t,days:[0,1,1,1,1,1,0],src:'beep',vol:80,ramp:6
 const DEF={font:'led',size:70,dateSize:40,sec:true,date:true,week:true,h24:true,sep:'.',drift:1,ghost:false,
   color:'#ffb347',bri:50,night:false,ns:'22:00',ne:'06:30',nbri:12,ncolor:'#ff4d4d',
   vol:70,last:'DIAR',sleepDef:30,startPanel:false,pcolor:true,nightClock:true,page:0,
-  widgets:{clk:1,wx:1,rad:1,tim:1,not:1,dev:1},city:{n:'Ribeirão Preto',lat:-21.1775,lon:-47.8103},notes:[],radios:RADIOS_DEF,alarms:[mkAlarm('06:30'),mkAlarm('07:00'),mkAlarm('08:00')]};
+  widgets:{clk:1,wx:1,rad:1,tim:1,alm:1,dev:1},city:{n:'Ribeirão Preto',lat:-21.1775,lon:-47.8103},radios:RADIOS_DEF,alarms:[mkAlarm('06:30'),mkAlarm('07:00'),mkAlarm('08:00')]};
 let S;
 function load(){try{S=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(localStorage.getItem('rrd')||'{}'))}catch(e){S=JSON.parse(JSON.stringify(DEF))}
+  if(S.widgets&&S.widgets.alm===undefined){S.widgets.alm=1;delete S.widgets.not}delete S.notes;
   if(!Array.isArray(S.radios)||!S.radios.length)S.radios=JSON.parse(JSON.stringify(RADIOS_DEF));
   if(!Array.isArray(S.alarms)||S.alarms.length<3)S.alarms=DEF.alarms;}
 let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('rrd',JSON.stringify(S))}catch(e){}},300)}
@@ -656,7 +685,7 @@ $('bFull').onclick=toggleFull;
 if(BRIDGE){$('bFull').style.display='none';}
 else{const h=$('pAju');h.insertBefore($('hPc'),$('hTouch'));}
 // dica na primeira vez
-try{if(!localStorage.getItem('rrdHint')){localStorage.setItem('rrdHint','1');setTimeout(()=>{hud('Dica',BRIDGE?'toque na tela para ver os botões':'clique na tela para ver os botões · F = tela cheia',null);clearTimeout(hudT);hudT=setTimeout(()=>$('hud').style.display='none',6000)},1500)}}catch(e){}
+try{if(!localStorage.getItem('rrdHint')){localStorage.setItem('rrdHint','1');setTimeout(()=>{hud('Dica','toque num quadro para ampliar · ⚙ no canto para configurar',null);clearTimeout(hudT);hudT=setTimeout(()=>$('hud').style.display='none',6000)},1500)}}catch(e){}
 $('appVer').textContent=APP_VERSION+(BRIDGE?' (Android)':' (navegador)');
 document.title='Rádio Relógio do Daniel '+APP_VERSION;
 // computador: roda do mouse = tamanho; teclas F, espaço, setas
@@ -668,7 +697,7 @@ addEventListener('keydown',e=>{if(e.target.closest('input,select')||$('cfg').cla
   else if(k===' '){e.preventDefault();playing?stopRadio():playRadio(S.last||S.radios[0].k)}
   else if(k==='ArrowUp'||k==='ArrowDown'){S.vol=Math.max(0,Math.min(100,S.vol+(k==='ArrowUp'?5:-5)));if(!alarmOn)setVol(S.vol);hud('Volume',S.vol+'%',S.vol);save()}
   else if(k==='ArrowRight'||k==='ArrowLeft'){const v=Math.max(1,Math.min(100,curBri()+(k==='ArrowRight'?5:-5)));if(isNight())S.nbri=v;else S.bri=v;applyLook();hud('Brilho',v+'%',v);save()}
-  else if(k==='Escape'){hideCtl()}
+  else if(k==='Escape'){if(fullId)setFull('');else if(!page)setPage(1,true)}
 });
 $('bCfg').onclick=()=>{hideCtl();openCfg()};
 function toggleFull(){const d=document,el=d.documentElement;
@@ -683,9 +712,9 @@ let hudT;function hud(t,v,pct){$('hudT').textContent=t+': '+v;$('hudB').parentNo
 const pts=new Map();let g0=null;
 const stage=document.body;
 stage.addEventListener('pointerdown',e=>{
-  if(e.target.closest('#ctl .row,#cfg,#alarm,#panel button,#pNotes li,#wClk'))return;
+  lastTouch=Date.now();if(e.target.closest('#ctl .row,#cfg,#alarm,#panel button,#panel input,#pCfg'))return;
   pts.set(e.pointerId,{x:e.clientX,y:e.clientY});unlockAudio();wake();
-  if(pts.size===1)g0={type:'tap',x:e.clientX,y:e.clientY,t:Date.now(),side:e.clientX<innerWidth/2?'L':'R',bri:isNight()?S.nbri:S.bri,vol:S.vol};
+  if(pts.size===1)g0={el:e.target.closest('.w'),type:'tap',x:e.clientX,y:e.clientY,t:Date.now(),side:e.clientX<innerWidth/2?'L':'R',bri:isNight()?S.nbri:S.bri,vol:S.vol};
   else if(pts.size===2){const[a,b]=[...pts.values()];g0={type:'pinch',d:Math.hypot(a.x-b.x,a.y-b.y),size:S.size};}
 });
 stage.addEventListener('pointermove',e=>{
@@ -702,8 +731,10 @@ stage.addEventListener('pointermove',e=>{
     save();}
 });
 const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);
-  if(g0&&g0.type==='tap'&&pts.size===0&&Date.now()-g0.t<400){ctl.classList.contains('show')?hideCtl():showCtl()}
-  if(g0&&g0.type==='swipe'&&pts.size===0&&Math.abs(g0.dx)>innerWidth*.12){setPage(page?0:1,true);hud('Página',page?'Painel de Mesa':'Relógio',null)}
+  if(g0&&g0.type==='tap'&&pts.size===0&&Date.now()-g0.t<450){
+    if(!page)setPage(1,true);
+    else if(g0.el){if(g0.el.id==='wClk'&&!fullId)setPage(0,true);else setFull(fullId?'':g0.el.id)}}
+  if(g0&&g0.type==='swipe'&&pts.size===0&&Math.abs(g0.dx)>innerWidth*.12){if(fullId)setFull('');else setPage(page?0:1,true)}
   if(pts.size===0)g0=null;};
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
 
@@ -783,9 +814,9 @@ $('bResetAll').onclick=()=>{if(!confirmReset())return;try{localStorage.removeIte
 let resetArm=0;function confirmReset(){if(Date.now()-resetArm<3000)return true;resetArm=Date.now();$('bResetAll').textContent='Toque de novo para confirmar';setTimeout(()=>$('bResetAll').textContent='Restaurar todas as configurações',3000);return false}
 
 /* ---------- Painel de Mesa ---------- */
-const WIDGETS=[['clk','Hoje','wClk'],['wx','Clima','wWx'],['rad','Rádio','wRad'],['tim','Timer','wTim'],['not','Lembretes','wNot'],['dev','Aparelho','wDev']];
-const panel=$('panel');let page=S.startPanel?1:0,autoClock=false;
-function setPage(p,manual){page=p;if(manual)autoClock=false;document.body.classList.toggle('pnl',page===1);
+const WIDGETS=[['clk','Hoje','wClk'],['wx','Clima','wWx'],['rad','Rádio','wRad'],['tim','Timer','wTim'],['alm','Alarmes','wAlm'],['dev','Aparelho','wDev']];
+const panel=$('panel');let page=1,autoClock=false,fullId='',lastTouch=Date.now();
+function setPage(p,manual){page=p;if(fullId)setFull('');if(manual)autoClock=false;document.body.classList.toggle('pnl',page===1);
   document.querySelectorAll('#dots i').forEach((d,i)=>d.classList.toggle('on',i===page));
   $('bPage').textContent=page?'Relógio':'Painel';if(page)layoutPanel();lastKey='';tick(true)}
 function layoutPanel(){
@@ -793,7 +824,9 @@ function layoutPanel(){
   const n=WIDGETS.filter(w=>S.widgets[w[0]]).length||1,land=innerWidth>=innerHeight;
   const cols=land?(n<=2?n:n===4?2:3):(n<=3?1:2);
   panel.style.setProperty('--pc',cols);paintPanel(true)}
-$('bPage').onclick=()=>{setPage(page?0:1,true);showCtl()};
+$('bPage').onclick=()=>{setPage(page?0:1,true)};
+function setFull(id){fullId=id;panel.classList.toggle('zoom',!!id);WIDGETS.forEach(([,,w])=>$(w).classList.toggle('full',w===id));staKey='';lastKey='';paintPanel(true)}
+$('pCfg').onclick=()=>openCfg();
 // relógio do painel
 const WXD={0:['Céu limpo','sun'],1:['Quase limpo','sun'],2:['Parcialmente nublado','pcloud'],3:['Nublado','cloud'],45:['Neblina','fog'],48:['Neblina','fog'],
  51:['Garoa fraca','rain'],53:['Garoa','rain'],55:['Garoa forte','rain'],61:['Chuva fraca','rain'],63:['Chuva','rain'],65:['Chuva forte','rain'],
@@ -811,22 +844,25 @@ let wx=null,wxAt=0,wxErr='';
 try{const c=JSON.parse(localStorage.getItem('rrdWx')||'null');if(c&&c.city===S.city.n){wx=c.d;wxAt=c.t}}catch(e){}
 async function loadWx(force){
   if(!force&&Date.now()-wxAt<20*60000)return;wxAt=Date.now();
-  const c=S.city,u=`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=4`;
+  const c=S.city,u=`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&hourly=temperature_2m,precipitation_probability,weather_code&timezone=auto&forecast_days=7`;
   try{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw 0;wx=await r.json();wxErr='';
     try{localStorage.setItem('rrdWx',JSON.stringify({city:c.n,t:wxAt,d:wx}))}catch(e){}}
   catch(e){wxErr='sem conexão — mostrando o último clima';wxAt=Date.now()-15*60000}
   paintWx()}
 const DW=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+function hours(){const h=wx.hourly;if(!h)return'';const now=Date.now();let i0=h.time.findIndex(t=>new Date(t).getTime()>now-3600000);if(i0<0)return'';let o='';
+  for(let j=0;j<8;j++){const i=i0+j*2;if(!h.time[i])break;const t=new Date(h.time[i]);o+=`<div><div class="dim">${p2(t.getHours())}h</div>${wxIcon(h.weather_code[i])}<div>${Math.round(h.temperature_2m[i])}°</div><div class="dim">${h.precipitation_probability[i]??0}%</div></div>`}
+  return `<div class="hrs">${o}</div>`}
 function paintWx(){
   $('pCity').textContent='Clima · '+S.city.n;
   if(!wx||!wx.current){$('pWx').innerHTML=`<div class="dim">${wxErr||'carregando o clima…'}</div>`;return}
   const k=wx.current,d=wx.daily,R=Math.round;
-  let days='';for(let i=1;i<4&&d&&d.time[i];i++){const dt=new Date(d.time[i]+'T12:00');
+  const F=fullId==='wWx';let days='';for(let i=1;i<(F?7:4)&&d&&d.time[i];i++){const dt=new Date(d.time[i]+'T12:00');
     days+=`<div><div class="dim">${DW[dt.getDay()]}</div>${wxIcon(d.weather_code[i])}<div>${R(d.temperature_2m_max[i])}° <span class="dim">${R(d.temperature_2m_min[i])}°</span></div><div class="dim">${d.precipitation_probability_max[i]??0}% chuva</div></div>`}
   $('pWx').innerHTML=`<div class="now">${wxIcon(k.weather_code,'wxi')}<div><div class="tmp big">${R(k.temperature_2m)}°</div>
     <div class="desc">${(WXD[k.weather_code]||['—'])[0]}</div></div></div>
     <div class="dim" style="font-size:2.4vmin;margin-top:1vmin">sensação ${R(k.apparent_temperature)}° · umidade ${k.relative_humidity_2m}% · hoje ${R(d.temperature_2m_max[0])}°/${R(d.temperature_2m_min[0])}° · ${d.precipitation_probability_max[0]??0}% chuva</div>
-    <div class="days4">${days}</div>${wxErr?`<div class="dim" style="font-size:2vmin;margin-top:.8vmin">${wxErr}</div>`:''}`}
+    ${F?hours():''}<div class="days4">${days}</div>${wxErr?`<div class="dim" style="font-size:2vmin;margin-top:.8vmin">${wxErr}</div>`:''}`}
 // rádio no painel
 function stepRadio(dir){const i=Math.max(0,S.radios.findIndex(r=>r.k===(playing||S.last)));const n=S.radios[(i+dir+S.radios.length)%S.radios.length];playRadio(n.k);paintPanel()}
 $('pPlay').onclick=()=>{playing?stopRadio():playRadio(S.last||S.radios[0].k);paintPanel()};
@@ -835,31 +871,51 @@ const volStep=d=>{S.vol=Math.max(0,Math.min(100,S.vol+d));if(!alarmOn)setVol(S.v
 $('pVolDn').onclick=()=>volStep(-10);$('pVolUp').onclick=()=>volStep(10);
 $('wClk').onclick=()=>setPage(0,true);
 const STC=['#e53935','#fb8c00','#f9a825','#43a047','#00acc1','#1e88e5','#5e35b1','#d81b60','#6d4c41','#00897b'];
-let staKey='';function paintSta(){const k=S.radios.map(r=>r.k).join()+'|'+playing;if(k===staKey)return;staKey=k;const box=$('pSta');box.innerHTML='';
-  S.radios.forEach(r=>{const x=document.createElement('button');x.className='pb'+(playing===r.k?' on':'');x.textContent=r.k;x.title=r.n;x.style.setProperty('--sc',STC[S.radios.indexOf(r)%STC.length]);
+let staKey='';function paintSta(){const k=S.radios.map(r=>r.k).join()+'|'+playing+'|'+fullId;if(k===staKey)return;staKey=k;const box=$('pSta');box.innerHTML='';
+  S.radios.forEach(r=>{const x=document.createElement('button');x.className='pb'+(playing===r.k?' on':'');x.textContent=fullId==='wRad'?r.n:r.k;x.title=r.n;x.style.setProperty('--sc',STC[S.radios.indexOf(r)%STC.length]);
     x.onclick=()=>{playing===r.k?stopRadio():playRadio(r.k);paintPanel()};box.appendChild(x)})}
 $('pSleepB').onclick=()=>{$('bSleep').click();paintPanel()};
-// timer
-let tim={dur:25*60,left:25*60,end:0,run:false,ring:0};
+// timer (contagem regressiva) e cronômetro
+let tim={dur:25*60,left:25*60,end:0,run:false,ring:0},cro={run:false,t0:0,acc:0},tmode='tim';
 function timFmt(s){s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+p2(m):p2(m))+':'+p2(x)}
-document.querySelectorAll('#wTim [data-m]').forEach(b=>b.onclick=()=>{const m=+b.dataset.m;tim={dur:m*60,left:m*60,end:0,run:false,ring:0};timStart()});
+const croEl=()=>(cro.acc+(cro.run?Date.now()-cro.t0:0))/1000;
+function setTMode(m){tmode=m;$('wTim').classList.toggle('cro',m==='cro');paintTim()}
+$('pModeT').onclick=()=>setTMode('tim');$('pModeC').onclick=()=>setTMode('cro');
+document.querySelectorAll('#wTim [data-m]').forEach(b=>b.onclick=()=>{const m=+b.dataset.m;timStopRing();tim={dur:m*60,left:m*60,end:0,run:false,ring:0};timStart()});
 function timStart(){tim.end=Date.now()+tim.left*1000;tim.run=true;paintTim()}
-$('pTimGo').onclick=()=>{if(tim.ring){timStopRing();return}if(tim.run){tim.left=(tim.end-Date.now())/1000;tim.run=false}else{if(tim.left<=0)tim.left=tim.dur;timStart()}paintTim()};
+$('pTimGo').onclick=()=>{
+  if(tmode==='cro'){if(cro.run){cro.acc+=Date.now()-cro.t0;cro.run=false}else{cro.t0=Date.now();cro.run=true}paintTim();return}
+  if(tim.ring){timStopRing();paintTim();return}if(tim.run){tim.left=(tim.end-Date.now())/1000;tim.run=false}else{if(tim.left<=0)tim.left=tim.dur;timStart()}paintTim()};
 $('pTimPlus').onclick=()=>{if(tim.run)tim.end+=60000;else tim.left+=60;tim.dur=Math.max(tim.dur,tim.left);paintTim()};
-$('pTimRst').onclick=()=>{timStopRing();tim.run=false;tim.left=tim.dur;paintTim()};
+$('pTimRst').onclick=()=>{if(tmode==='cro'){cro={run:false,t0:0,acc:0};paintTim();return}timStopRing();tim.run=false;tim.left=tim.dur;paintTim()};
 function timStopRing(){if(tim.ring){tim.ring=0;if(!alarmOn)beepEl.pause()}}
 function timCheck(){if(tim.run&&Date.now()>=tim.end){tim.run=false;tim.left=0;tim.ring=Date.now();
-    if(!alarmOn){beepEl.currentTime=0;beepEl.volume=.8;beepEl.play().catch(()=>{})}hud('Timer','terminou!',null)}
+    if(!alarmOn){beepEl.currentTime=0;beepEl.volume=.8;beepEl.play().catch(()=>{})}
+    if(page&&tmode!=='tim')setTMode('tim');hud('Timer','terminou!',null)}
   if(tim.ring&&Date.now()-tim.ring>20000)timStopRing();if(page)paintTim()}
-function paintTim(){const left=tim.run?(tim.end-Date.now())/1000:tim.left;$('pTim').textContent=timFmt(left);
-  $('pTimLbl').textContent=tim.ring?'terminou! toque em Parar':tim.run?'contando…':left<tim.dur&&left>0?'pausado':'parado';
+function paintTim(){const C=tmode==='cro';$('pTimT').textContent=C?'Cronômetro':'Timer';
+  $('pModeT').classList.toggle('on',!C);$('pModeC').classList.toggle('on',C);
+  if(C){const e=croEl();$('pTim').textContent=timFmt(Math.floor(e));
+    $('pTimLbl').textContent=cro.run?'contando…':e>0?'pausado':'parado'+(tim.run?' · timer correndo: '+timFmt((tim.end-Date.now())/1000):'');
+    $('pTimGo').textContent=cro.run?'❚❚ Pausar':'▶ Iniciar';$('pTimGo').classList.toggle('on',cro.run);return}
+  const left=tim.run?(tim.end-Date.now())/1000:tim.left;$('pTim').textContent=timFmt(left);
+  $('pTimLbl').textContent=tim.ring?'terminou! toque em Parar':tim.run?'contando…':left<tim.dur&&left>0?'pausado':'parado'+(cro.run?' · cronômetro: '+timFmt(Math.floor(croEl())):'');
   $('pTimGo').textContent=tim.ring?'■ Parar':tim.run?'❚❚ Pausar':'▶ Iniciar';$('pTimGo').classList.toggle('on',tim.run||!!tim.ring)}
-// lembretes
-function paintNotes(){const L=$('pNotes');
-  if(!S.notes.length){L.innerHTML='<li class="empty">Nenhum lembrete. Adicione em ⚙ › Painel.</li>';return}
-  L.innerHTML=S.notes.map((n,i)=>`<li data-i="${i}" class="${n.d?'done':''}"><i>${n.d?'✓':''}</i><span>${esc(n.t)}</span></li>`).join('');
-  L.querySelectorAll('li[data-i]').forEach(li=>li.onclick=()=>{const n=S.notes[+li.dataset.i];n.d=n.d?0:Date.now();save();paintNotes()})}
-function notesMidnight(){const t0=new Date();t0.setHours(0,0,0,0);const b=S.notes.length;S.notes=S.notes.filter(n=>!n.d||n.d>=t0.getTime());if(S.notes.length!==b){save();paintNotes()}}
+// alarmes no painel
+const DL=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+function daysTxt(d){const n=d.filter(Boolean).length;if(n===7)return'todos os dias';if(!n)return'nenhum dia';
+  if(n===5&&!d[0]&&!d[6])return'seg a sex';if(n===2&&d[0]&&d[6])return'fim de semana';return d.map((v,i)=>v?DL[i].toLowerCase():'').filter(Boolean).join(' ')}
+function srcTxt(a){const r=S.radios.find(x=>x.k===a.src);return r?r.n:'bipe'}
+function almChanged(){save();indicators();alList&&$('alList')&&$('cfg').classList.contains('show')&&alList();paintAlm()}
+function paintAlm(){const F=fullId==='wAlm',L=$('pAlms');L.innerHTML='';
+  S.alarms.forEach((a,i)=>{const r=document.createElement('div');r.className='alr'+(a.on?'':' off');
+    if(F){r.innerHTML=`<input type="time" value="${a.time}"><div class="d">${srcTxt(a)} · soneca ${a.snooze} min</div><button class="pb tg${a.on?' on':''}">${a.on?'LIGADO':'DESLIGADO'}</button><div class="dys">${DL.map((n,d)=>`<button class="pb${a.days[d]?' on':''}" data-d="${d}">${n}</button>`).join('')}</div>`;
+      r.querySelector('input').onchange=e=>{if(e.target.value){a.time=e.target.value;a.on=1;almChanged()}};
+      r.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{a.days[+b.dataset.d]=a.days[+b.dataset.d]?0:1;almChanged()})}
+    else r.innerHTML=`<div class="t">${a.time}</div><div class="d">${daysTxt(a.days)}<br><span class="dim">${(S.radios.find(x=>x.k===a.src)||{k:'bipe'}).k}</span></div><button class="pb tg${a.on?' on':''}">${a.on?'ON':'OFF'}</button>`;
+    r.querySelector('.tg').onclick=()=>{a.on=a.on?0:1;almChanged()};L.appendChild(r)});
+  const na=nextAlarm();$('pAlNext').innerHTML=snoozeUntil?BELL+'soneca ligada':na?BELL+'próximo: '+DL[na.getDay()].toLowerCase()+' às '+p2(na.getHours())+':'+p2(na.getMinutes())+(F?'':' · toque para editar'):'nenhum alarme ligado'+(F?'':' · toque para editar')}
+function notesMidnight(){}
 // aparelho: bateria, internet
 const T0=Date.now();let bat=null,ping=null;
 if(navigator.getBattery)navigator.getBattery().then(b=>{const f=()=>{bat={l:b.level,c:b.charging};paintDev()};f();b.onlevelchange=f;b.onchargingchange=f}).catch(()=>{});
@@ -883,27 +939,23 @@ function paintPanel(full){
   const r=S.radios.find(x=>x.k===(playing||S.last))||S.radios[0];
   $('pRName').textContent=r?r.n:'—';$('pRState').textContent=playing?(radioState||'tocando agora'):'parada';
   $('pPlay').textContent=playing?'■':'▶';$('pPlay').classList.toggle('on',!!playing);
-  const rem=sleepEnd?Math.ceil((sleepEnd-Date.now())/60000):0;$('pSleepB').innerHTML=MOON+(rem?rem+' min':'Timer');$('pSleepB').classList.toggle('on',!!rem);
+  const rem=sleepEnd?Math.ceil((sleepEnd-Date.now())/60000):0;$('pSleepB').innerHTML=MOON+(rem?rem+' min':'Dormir');$('pSleepB').classList.toggle('on',!!rem);
   $('pVolBar').style.width=S.vol+'%';paintSta();
-  if(full){paintWx();paintNotes();paintDev();paintTim()}
+  if(full){paintWx();paintAlm();paintDev();paintTim()}
 }
 // movimento leve contra desgaste da tela
 let pj=0;function panelShift(){if(!page||!+S.drift){panel.style.transform='';return}pj++;const a=[0,3,5,8][S.drift];
   panel.style.transform=`translate(${(Math.sin(pj*.7)*a).toFixed(1)}px,${(Math.cos(pj*.5)*a).toFixed(1)}px)`}
 function panelMinute(){notesMidnight();loadWx();doPing();panelShift();
-  if(S.nightClock){const n=isNight();if(n&&page===1){autoClock=true;setPage(0)}else if(!n&&autoClock&&page===0){autoClock=false;setPage(1)}}}
+  if(S.nightClock){const n=isNight();if(n&&page===1&&Date.now()-lastTouch>120000&&!tim.run){setPage(0);autoClock=true}else if(!n&&autoClock&&page===0){autoClock=false;setPage(1)}}}
 // configurações do painel
 function fillPnl(){
-  bindCheck('cStartP','startPanel');bindCheck('cPCol','pcolor',applyLook);bindCheck('cNightClk','nightClock');
+  bindCheck('cPCol','pcolor',applyLook);bindCheck('cNightClk','nightClock');
   const wb=$('wBox');wb.innerHTML='';
   WIDGETS.forEach(([k,n])=>{const c=document.createElement('button');c.className='chip'+(S.widgets[k]?' on':'');c.textContent=n;
     c.onclick=()=>{S.widgets[k]=S.widgets[k]?0:1;save();c.classList.toggle('on');layoutPanel()};wb.appendChild(c)});
   $('cityNow').textContent=S.city.n;
-  const nl=$('noteList');nl.innerHTML='';
-  S.notes.forEach((n,i)=>{const d=document.createElement('div');d.className='nrow';d.innerHTML=`<input value="${esc(n.t)}" maxlength="60"><button class="x" style="width:40px">✕</button>`;
-    d.children[0].onchange=e=>{n.t=e.target.value;save();paintNotes()};d.children[1].onclick=()=>{S.notes.splice(i,1);save();fillPnl();paintNotes()};nl.appendChild(d)})}
-$('noteAdd').onclick=()=>{const v=$('noteQ').value.trim();if(!v)return;S.notes.push({t:v,d:0});$('noteQ').value='';save();fillPnl();paintNotes()};
-$('noteQ').onkeydown=e=>{if(e.key==='Enter')$('noteAdd').click()};
+}
 $('cityGo').onclick=async()=>{const q=$('cityQ').value.trim();if(!q)return;const box=$('cityRes');box.innerHTML='<span class="small">buscando…</span>';
   try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=pt&name='+encodeURIComponent(q));const j=await r.json();box.innerHTML='';
     (j.results||[]).forEach(c=>{const b=document.createElement('button');b.className='chip';b.textContent=c.name+(c.admin1?' · '+c.admin1:'')+(c.country_code&&c.country_code!=='BR'?' · '+c.country_code:'');
