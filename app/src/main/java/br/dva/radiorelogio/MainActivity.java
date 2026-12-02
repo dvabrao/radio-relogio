@@ -7,6 +7,8 @@ import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.os.BatteryManager;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -102,6 +104,15 @@ public class MainActivity extends Activity implements RadioService.Listener {
             });
         }
         @JavascriptInterface public String version() { return BuildConfigVersion.NAME; }
+        /** Bateria para o Painel de Mesa: {"l":0.0-1.0,"c":true/false} */
+        @JavascriptInterface public String battery() {
+            Intent b = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+            if (b == null) return "{\"l\":-1}";
+            int lv = b.getIntExtra(BatteryManager.EXTRA_LEVEL, -1), sc = b.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+            int st = b.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
+            boolean ch = st == BatteryManager.BATTERY_STATUS_CHARGING || st == BatteryManager.BATTERY_STATUS_FULL;
+            return "{\"l\":" + (lv < 0 ? -1 : lv / (float) sc) + ",\"c\":" + ch + "}";
+        }
 
         @JavascriptInterface public void playRadio(String url, String name, float vol) {
             svc(new Intent(MainActivity.this, RadioService.class).setAction(RadioService.ACT_PLAY)
