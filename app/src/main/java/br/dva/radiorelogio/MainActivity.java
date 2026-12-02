@@ -20,6 +20,22 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.content.SharedPreferences;
+import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Matrix;
+import android.net.Uri;
+import android.provider.DocumentsContract;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
 import android.widget.Toast;
 
 /** Rádio Relógio do Daniel — criado por Daniel Vale Abrão */
@@ -58,6 +74,11 @@ public class MainActivity extends Activity implements RadioService.Listener {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView v, String u) { pageReady = true; deliverAlarm(); }
+            @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                Uri u = r.getUrl();
+                if (u != null && "fotos.dva".equals(u.getHost())) return photoResponse(u);
+                return null;
+            }
         });
         web.setWebChromeClient(new WebChromeClient());
         web.addJavascriptInterface(new Bridge(), "AndroidApp");
@@ -95,7 +116,116 @@ public class MainActivity extends Activity implements RadioService.Listener {
         } catch (Exception ignored) { /* app em segundo plano sem serviço ativo: nada a fazer */ }
     }
 
+    // ---------- Fotos: pasta escolhida pelo usuário (sem pedir acesso à galeria inteira) ----------
+    private static final int PICK_FOLDER = 77;
+    private final List<Uri> photos = new ArrayList<>();
+    private String photoFolder = "";
+
+    private SharedPreferences prefs() { return getSharedPreferences("fotos", MODE_PRIVATE); }
+
+    private synchronized void scanPhotos() {
+        photos.clear(); photoFolder = "";
+        String t = prefs().getString("tree", null);
+        if (t == null) return;
+        try {
+            Uri tree = Uri.parse(t);
+            String docId = DocumentsContract.getTreeDocumentId(tree);
+            photoFolder = docId.contains(":") ? docId.substring(docId.lastIndexOf(':') + 1) : docId;
+            if (photoFolder.contains("/")) photoFolder = photoFolder.substring(photoFolder.lastIndexOf('/') + 1);
+            if (photoFolder.isEmpty()) photoFolder = "pasta escolhida";
+            scanDir(tree, docId, 0);
+            Collections.sort(photos, (a, b) -> a.toString().compareTo(b.toString()));
+        } catch (Exception e) { photos.clear(); }
+    }
+
+    private void scanDir(Uri tree, String docId, int depth) {
+        Uri kids = DocumentsContract.buildChildDocumentsUriUsingTree(tree, docId);
+        String[] cols = {DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_MIME_TYPE};
+        try (Cursor c = getContentResolver().query(kids, cols, null, null, null)) {
+            if (c == null) return;
+            while (c.moveToNext() && photos.size() < 2000) {
+                String id = c.getString(0), mime = c.getString(1);
+                if (mime == null) continue;
+                if (DocumentsContract.Document.MIME_TYPE_DIR.equals(mime)) { if (depth < 2) scanDir(tree, id, depth + 1); }
+                else if (mime.startsWith("image/") && !mime.contains("gif")) photos.add(DocumentsContract.buildDocumentUriUsingTree(tree, id));
+            }
+        } catch (Exception ignored) { }
+    }
+
+    private final HashMap<String, byte[]> photoCache = new HashMap<>();
+
+    private WebResourceResponse photoResponse(Uri u) {
+        try {
+            int idx = Integer.parseInt(u.getLastPathSegment());
+            int max = 1280;
+            try { max = Math.max(320, Math.min(2400, Integer.parseInt(u.getQueryParameter("w")))); } catch (Exception ignored) { }
+            Uri src;
+            synchronized (this) { if (idx < 0 || idx >= photos.size()) return null; src = photos.get(idx); }
+            String key = idx + "@" + max;
+            byte[] out;
+            synchronized (photoCache) { out = photoCache.get(key); }
+            if (out == null) {
+                BitmapFactory.Options o = new BitmapFactory.Options();
+                o.inJustDecodeBounds = true;
+                try (InputStream in = getContentResolver().openInputStream(src)) { BitmapFactory.decodeStream(in, null, o); }
+                int ss = 1;
+                while (Math.max(o.outWidth, o.outHeight) / (ss * 2) >= max) ss *= 2;
+                o = new BitmapFactory.Options(); o.inSampleSize = ss;
+                Bitmap bmp;
+                try (InputStream in = getContentResolver().openInputStream(src)) { bmp = BitmapFactory.decodeStream(in, null, o); }
+                if (bmp == null) return null;
+                int rot = 0;
+                if (Build.VERSION.SDK_INT >= 24) {
+                    try (InputStream in = getContentResolver().openInputStream(src)) {
+                        int or = new android.media.ExifInterface(in).getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, 1);
+                        rot = or == 6 ? 90 : or == 3 ? 180 : or == 8 ? 270 : 0;
+                    } catch (Exception ignored) { }
+                }
+                float sc = Math.min(1f, max / (float) Math.max(bmp.getWidth(), bmp.getHeight()));
+                if (rot != 0 || sc < 1f) {
+                    Matrix m = new Matrix(); m.postScale(sc, sc); m.postRotate(rot);
+                    Bitmap b2 = Bitmap.createBitmap(bmp, 0, 0, bmp.getWidth(), bmp.getHeight(), m, true);
+                    if (b2 != bmp) bmp.recycle();
+                    bmp = b2;
+                }
+                ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                bmp.compress(Bitmap.CompressFormat.JPEG, 85, bo);
+                bmp.recycle();
+                out = bo.toByteArray();
+                synchronized (photoCache) { if (photoCache.size() > 6) photoCache.clear(); photoCache.put(key, out); }
+            }
+            WebResourceResponse r = new WebResourceResponse("image/jpeg", null, new ByteArrayInputStream(out));
+            HashMap<String, String> h = new HashMap<>(); h.put("Access-Control-Allow-Origin", "*"); h.put("Cache-Control", "no-store");
+            r.setResponseHeaders(h);
+            return r;
+        } catch (Throwable e) { return null; }
+    }
+
+    @Override protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req != PICK_FOLDER || res != RESULT_OK || data == null || data.getData() == null) return;
+        Uri tree = data.getData();
+        try { getContentResolver().takePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION); } catch (Exception ignored) { }
+        prefs().edit().putString("tree", tree.toString()).apply();
+        new Thread(() -> { scanPhotos(); runOnUiThread(() -> { if (web != null) web.evaluateJavascript("window.__rrPhotos&&window.__rrPhotos()", null); }); }).start();
+    }
+
     class Bridge {
+        /** Abre o seletor de pastas do Android para escolher o álbum de fotos. */
+        @JavascriptInterface public void pickPhotoFolder() {
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                    startActivityForResult(i, PICK_FOLDER);
+                } catch (Exception e) { Toast.makeText(MainActivity.this, "Não foi possível abrir as pastas", Toast.LENGTH_LONG).show(); }
+            });
+        }
+        /** {"n":quantidade,"name":"nome da pasta"} — relê a pasta quando rescan=true */
+        @JavascriptInterface public String photoInfo(boolean rescan) {
+            if (rescan || (photos.isEmpty() && prefs().contains("tree"))) scanPhotos();
+            return "{\"n\":" + photos.size() + ",\"name\":\"" + photoFolder.replace("\\", "").replace("\"", "") + "\"}";
+        }
         @JavascriptInterface public void setBrightness(final float v) {
             runOnUiThread(() -> {
                 WindowManager.LayoutParams lp = getWindow().getAttributes();

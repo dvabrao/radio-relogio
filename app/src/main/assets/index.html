@@ -144,16 +144,21 @@ body.pnl #stage,body.pnl #ind{display:none}
 .volbar i{display:block;height:100%;background:var(--c)}
 #pTim{font-size:calc(11*var(--u));text-align:center}
 #pTimLbl{text-align:center;font-size:calc(2.4*var(--u));margin-bottom:calc(1.2*var(--u))}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:calc(1.2*var(--u)) calc(2*var(--u));font-size:calc(2.9*var(--u));align-items:center}
-.kv b{font-weight:400;text-align:right;font-variant-numeric:tabular-nums}
-.batt{height:calc(2.4*var(--u));border:2px solid var(--c);border-radius:calc(.6*var(--u));position:relative;overflow:hidden}
-.batt i{position:absolute;left:0;top:0;bottom:0;background:var(--c);opacity:.7}
 #dots{position:fixed;left:50%;bottom:calc(1.2*var(--u));transform:translateX(-50%);display:flex;gap:calc(1.4*var(--u));z-index:15;pointer-events:none;opacity:calc(var(--op)*.6)}
 #dots i{width:calc(1.3*var(--u));height:calc(1.3*var(--u));border-radius:50%;border:1px solid var(--c)}
 #dots i.on{background:var(--c)}
 .nrow{display:flex;gap:8px;margin:6px 0;align-items:center}
 .nrow input{flex:1;background:#151515;color:#ddd;border:1px solid #333;border-radius:8px;padding:8px;font-size:15px;font-family:inherit}
 #cityRes .chip{margin:4px 4px 0 0}
+#wFot .wt{position:relative;z-index:3;color:#fff;text-shadow:0 1px 3px #000}
+.fimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease;z-index:1}
+.fimg.on{opacity:1}
+.fmsg{position:relative;z-index:2;flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:calc(2.5*var(--u));padding:0 calc(2*var(--u))}
+body.fotfull #panel{padding:0}
+body.fotfull #wFot.full{border-radius:0;box-shadow:none;padding:0;background:#000!important}
+body.fotfull #wFot.full .wt{display:none}
+body.fotfull #wFot.full .fimg{object-fit:var(--fit,contain)}
+body.fotfull #pCfg{display:none!important}
 @media (orientation:portrait){.w .hint::after,#wClk .hint::after{content:"⤢"!important}#panel.zoom .w.full .hint::after{content:"✕"!important}}
 #pSta{margin-top:calc(1*var(--u))!important;gap:calc(.8*var(--u))!important}
 #pSta .pb{padding:calc(.7*var(--u)) calc(1.4*var(--u))!important}
@@ -202,7 +207,7 @@ body.col #wAlm{background:linear-gradient(135deg,#ffd54f,#ffb300 60%,#ff8f00);--
 body.col #wAlm .pb{background:rgba(255,255,255,.45);border-color:rgba(62,42,0,.25);color:#3e2a00}
 body.col #wAlm .pb.on{background:#3e2a00;color:#ffd54f}
 body.col .alr{border-bottom-color:rgba(62,42,0,.2)}
-body.col #wDev{background:linear-gradient(135deg,#283593,#3949ab 50%,#7e57c2)}
+body.col #wFot{background:linear-gradient(135deg,#283593,#3949ab 50%,#7e57c2)}
 body.col .w .wt{opacity:.9}
 body.col .w .dim{opacity:.85}
 body.col .w .pb{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff}
@@ -210,8 +215,6 @@ body.col .w .pb.on{background:#fff;color:#222}
 body.col .volbar{background:rgba(255,255,255,.3)}
 body.col #pSta .pb{background:var(--sc);border:0;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 body.col #pSta .pb.on{background:var(--sc);color:#fff;box-shadow:0 0 0 calc(.5*var(--u)) #fff}
-body.col .batt{border-color:#fff}
-body.col .batt i{background:var(--bc,#66bb6a);opacity:1}
 body.col .su{fill:#ffd600;stroke:#ffd600}
 body.col .cl{fill:#ffffff;opacity:1}
 body.col .cl2{fill:#eceff1}
@@ -242,12 +245,8 @@ body.col #panel{opacity:1}
     <div class="prow" id="pTimPre"><button class="pb" data-m="5">5</button><button class="pb" data-m="10">10</button><button class="pb" data-m="25">25</button><button class="pb" data-m="50">50</button></div>
     <div class="prow" style="margin-top:1.2vmin"><button class="pb" id="pTimGo">▶ Iniciar</button><button class="pb" id="pTimPlus">+1 min</button><button class="pb" id="pTimRst">Zerar</button></div></div></div>
   <div class="w" id="wAlm"><div class="wt">Alarmes<span class="hint dim"></span></div><div class="wb" style="justify-content:flex-start"><div id="pAlms"></div><div id="pAlNext" class="dim"></div></div></div>
-  <div class="w" id="wDev"><div class="wt">Aparelho<span class="hint dim"></span></div><div class="wb"><div class="kv">
-    <span>Bateria</span><b id="pBat">—</b>
-    <span></span><div class="batt"><i id="pBatBar"></i></div>
-    <span>Internet</span><b id="pNet">—</b>
-    <span>Resposta</span><b id="pPing">—</b>
-    <span>Ligado há</span><b id="pUp">—</b></div></div></div>
+  <div class="w" id="wFot"><div class="wt">Fotos<span class="hint dim"></span></div>
+    <img id="fA" class="fimg" alt=""><img id="fB" class="fimg" alt=""><div id="fMsg" class="fmsg dim"></div></div>
 </div>
 <button id="pCfg" title="Configurações">⚙</button>
 <div id="hud"><div id="hudT"></div><div class="bar"><i id="hudB"></i></div></div>
@@ -328,6 +327,15 @@ body.col #panel{opacity:1}
       <div class="it"><label>Painel colorido durante o dia (à noite fica na cor do relógio)</label><label class="sw"><input type="checkbox" id="cPCol"><span></span></label></div>
       <div class="it"><label>À noite, voltar sozinho para o relógio grande (2 min sem toque)</label><label class="sw"><input type="checkbox" id="cNightClk"><span></span></label></div>
       <div class="it" style="display:block"><label>Quadros que aparecem</label><div class="chips" id="wBox" style="margin-top:8px"></div></div>
+      <div class="card"><h3>Fotos</h3>
+        <div class="it"><label>Pasta</label><span id="phNow" class="val" style="min-width:0;text-align:right"></span></div>
+        <div class="nrow"><button class="btn" id="phPick" style="font-size:14px;flex:1">Escolher pasta de fotos</button><button class="btn" id="phRe" style="font-size:14px">Reler pasta</button></div>
+        <input type="file" id="phFile" accept="image/*" multiple style="display:none">
+        <div class="it" style="display:block"><label>Trocar a foto a cada</label><div class="chips" id="phSec" style="margin-top:8px"></div></div>
+        <div class="it" style="display:block"><label>Ordem</label><div class="chips" id="phOrd" style="margin-top:8px"></div></div>
+        <div class="it" style="display:block"><label>Em tela cheia</label><div class="chips" id="phFit" style="margin-top:8px"></div></div>
+        <p class="small">Crie uma pasta no aparelho (ex.: Pictures/Painel), coloque nela as fotos que quiser e escolha essa pasta aqui. Do Google Fotos: abra o álbum, selecione as fotos e use Baixar/Salvar no aparelho; depois mova para a pasta. Ao colocar fotos novas, toque em "Reler pasta".</p>
+      </div>
       <div class="card"><h3>Clima</h3>
         <div class="it"><label>Cidade</label><span id="cityNow" class="val" style="min-width:0"></span></div>
         <div class="nrow"><input id="cityQ" placeholder="Digite outra cidade"><button class="btn" id="cityGo" style="font-size:14px">Buscar</button></div>
@@ -376,6 +384,7 @@ body.col #panel{opacity:1}
           <tr><td>🌙 Dormir (quadro Rádio)</td><td>Para dormir: desliga a rádio sozinha. Cada toque muda o tempo: 15, 30, 45, 60, 90, 120 min e desligado. O volume abaixa devagar no final</td></tr>
           <tr><td>⚙ (canto do Painel)</td><td>Abre as configurações</td></tr>
           <tr><td>Quadro Timer / Cronômetro</td><td>Timer: contagem regressiva para o forno ou o fogão (5, 10, 25 ou 50 min, +1 min), apita no final. Cronômetro: conta o tempo para cima. Os dois correm ao mesmo tempo. Não mexem na rádio</td></tr>
+          <tr><td>Quadro Fotos</td><td>Mostra as fotos de uma pasta do aparelho, trocando sozinho (tempo em ⚙ › Painel › Fotos). Ampliado, fica em tela cheia; deslize para o lado para passar a foto</td></tr>
           <tr><td>Quadro Alarmes</td><td>Liga e desliga os 3 alarmes com um toque. Ampliado, dá para mudar a hora e os dias. Rádio do alarme e soneca ficam em ⚙ › Alarmes</td></tr>
           <tr><td>Fonte do relógio</td><td>Em ⚙ › Relógio</td></tr>
           <tr id="hFull"><td>Tela cheia</td><td>Esconde as barras do navegador (só no computador; no app a tela já é cheia)</td></tr>
@@ -430,7 +439,7 @@ body.col #panel{opacity:1}
 'use strict';
 const $=id=>document.getElementById(id);
 const BRIDGE=window.AndroidApp||null;
-const APP_VERSION='1.7';
+const APP_VERSION='1.8';
 const MOON='<svg class=ic viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>',BELL='<svg class=ic viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8a2.5 2.5 0 0 0 2.4 2zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>';
 
 /* ---------- configurações ---------- */
@@ -449,10 +458,11 @@ const mkAlarm=t=>({on:false,time:t,days:[0,1,1,1,1,1,0],src:'beep',vol:80,ramp:6
 const DEF={font:'led',size:70,dateSize:40,sec:true,date:true,week:true,h24:true,sep:'.',drift:1,ghost:false,
   color:'#ffb347',bri:50,night:false,ns:'22:00',ne:'06:30',nbri:12,ncolor:'#ff4d4d',
   vol:70,last:'DIAR',sleepDef:30,startPanel:false,pcolor:true,nightClock:true,page:0,
-  widgets:{clk:1,wx:1,rad:1,tim:1,alm:1,dev:1},city:{n:'Ribeirão Preto',lat:-21.1775,lon:-47.8103},radios:RADIOS_DEF,alarms:[mkAlarm('06:30'),mkAlarm('07:00'),mkAlarm('08:00')]};
+  widgets:{clk:1,wx:1,rad:1,tim:1,alm:1,fot:1},photoSec:10,photoRand:true,photoFit:'contain',city:{n:'Ribeirão Preto',lat:-21.1775,lon:-47.8103},radios:RADIOS_DEF,alarms:[mkAlarm('06:30'),mkAlarm('07:00'),mkAlarm('08:00')]};
 let S;
 function load(){try{S=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(localStorage.getItem('rrd')||'{}'))}catch(e){S=JSON.parse(JSON.stringify(DEF))}
-  if(S.widgets&&S.widgets.alm===undefined){S.widgets.alm=1;delete S.widgets.not}delete S.notes;
+  if(S.widgets&&S.widgets.alm===undefined){S.widgets.alm=1;delete S.widgets.not}
+  if(S.widgets&&S.widgets.fot===undefined){S.widgets.fot=1;delete S.widgets.dev}delete S.notes;
   if(!Array.isArray(S.radios)||!S.radios.length)S.radios=JSON.parse(JSON.stringify(RADIOS_DEF));
   if(!Array.isArray(S.alarms)||S.alarms.length<3)S.alarms=DEF.alarms;}
 let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('rrd',JSON.stringify(S))}catch(e){}},300)}
@@ -734,7 +744,7 @@ const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);
   if(g0&&g0.type==='tap'&&pts.size===0&&Date.now()-g0.t<450){
     if(!page)setPage(1,true);
     else if(g0.el){if(g0.el.id==='wClk'&&!fullId)setPage(0,true);else setFull(fullId?'':g0.el.id)}}
-  if(g0&&g0.type==='swipe'&&pts.size===0&&Math.abs(g0.dx)>innerWidth*.12){if(fullId)setFull('');else setPage(page?0:1,true)}
+  if(g0&&g0.type==='swipe'&&pts.size===0&&Math.abs(g0.dx)>innerWidth*.12){if(fullId==='wFot')phShow(g0.dx<0?1:-1);else if(fullId)setFull('');else setPage(page?0:1,true)}
   if(pts.size===0)g0=null;};
 stage.addEventListener('pointerup',up);stage.addEventListener('pointercancel',up);
 
@@ -814,7 +824,7 @@ $('bResetAll').onclick=()=>{if(!confirmReset())return;try{localStorage.removeIte
 let resetArm=0;function confirmReset(){if(Date.now()-resetArm<3000)return true;resetArm=Date.now();$('bResetAll').textContent='Toque de novo para confirmar';setTimeout(()=>$('bResetAll').textContent='Restaurar todas as configurações',3000);return false}
 
 /* ---------- Painel de Mesa ---------- */
-const WIDGETS=[['clk','Hoje','wClk'],['wx','Clima','wWx'],['rad','Rádio','wRad'],['tim','Timer','wTim'],['alm','Alarmes','wAlm'],['dev','Aparelho','wDev']];
+const WIDGETS=[['clk','Hoje','wClk'],['wx','Clima','wWx'],['rad','Rádio','wRad'],['tim','Timer','wTim'],['alm','Alarmes','wAlm'],['fot','Fotos','wFot']];
 const panel=$('panel');let page=1,autoClock=false,fullId='',lastTouch=Date.now();
 function setPage(p,manual){page=p;if(fullId)setFull('');if(manual)autoClock=false;document.body.classList.toggle('pnl',page===1);
   document.querySelectorAll('#dots i').forEach((d,i)=>d.classList.toggle('on',i===page));
@@ -825,7 +835,8 @@ function layoutPanel(){
   const cols=land?(n<=2?n:n===4?2:3):(n<=3?1:2);
   panel.style.setProperty('--pc',cols);paintPanel(true)}
 $('bPage').onclick=()=>{setPage(page?0:1,true)};
-function setFull(id){fullId=id;panel.classList.toggle('zoom',!!id);WIDGETS.forEach(([,,w])=>$(w).classList.toggle('full',w===id));staKey='';lastKey='';paintPanel(true)}
+function setFull(id){const was=fullId;fullId=id;document.body.classList.toggle('fotfull',id==='wFot');if(id==='wFot'||was==='wFot'){ph.pos--;setTimeout(()=>phShow(1),60)}
+  if(id==='wFot')hud('Fotos','toque para voltar · deslize para trocar',null);panel.classList.toggle('zoom',!!id);WIDGETS.forEach(([,,w])=>$(w).classList.toggle('full',w===id));staKey='';lastKey='';paintPanel(true)}
 $('pCfg').onclick=()=>openCfg();
 // relógio do painel
 const WXD={0:['Céu limpo','sun'],1:['Quase limpo','sun'],2:['Parcialmente nublado','pcloud'],3:['Nublado','cloud'],45:['Neblina','fog'],48:['Neblina','fog'],
@@ -916,18 +927,37 @@ function paintAlm(){const F=fullId==='wAlm',L=$('pAlms');L.innerHTML='';
     r.querySelector('.tg').onclick=()=>{a.on=a.on?0:1;almChanged()};L.appendChild(r)});
   const na=nextAlarm();$('pAlNext').innerHTML=snoozeUntil?BELL+'soneca ligada':na?BELL+'próximo: '+DL[na.getDay()].toLowerCase()+' às '+p2(na.getHours())+':'+p2(na.getMinutes())+(F?'':' · toque para editar'):'nenhum alarme ligado'+(F?'':' · toque para editar')}
 function notesMidnight(){}
-// aparelho: bateria, internet
-const T0=Date.now();let bat=null,ping=null;
-if(navigator.getBattery)navigator.getBattery().then(b=>{const f=()=>{bat={l:b.level,c:b.charging};paintDev()};f();b.onlevelchange=f;b.onchargingchange=f}).catch(()=>{});
-function batNative(){if(BRIDGE&&BRIDGE.battery){try{const v=JSON.parse(BRIDGE.battery());if(v.l>=0)bat=v}catch(e){}}}
-async function doPing(){if(!navigator.onLine){ping=-1;paintDev();return}const t=performance.now();
-  try{await fetch('https://www.google.com/generate_204?'+Date.now(),{mode:'no-cors',cache:'no-store'});ping=Math.round(performance.now()-t)}catch(e){ping=-1}paintDev()}
-function paintDev(){batNative();
-  if(bat){$('pBat').textContent=Math.round(bat.l*100)+'%'+(bat.c?' · carregando':'');$('pBatBar').style.width=(bat.l*100)+'%';$('pBatBar').style.setProperty('--bc',bat.l>.5?'#66bb6a':bat.l>.2?'#ffca28':'#ef5350')}
-  else{$('pBat').textContent='—';$('pBatBar').style.width='0'}
-  $('pNet').textContent=ping==null?'testando…':ping<0?'sem conexão':'conectado';
-  $('pPing').textContent=ping>0?ping+' ms':'—';
-  const up=Math.floor((Date.now()-T0)/60000);$('pUp').textContent=up<60?up+' min':Math.floor(up/60)+' h '+p2(up%60)}
+// fotos: pasta do aparelho (APK) ou fotos escolhidas (navegador)
+const ph={n:0,name:'',list:[],pos:-1,cur:0,last:0,err:0,web:[]};
+function phInfo(rescan){
+  if(BRIDGE&&BRIDGE.photoInfo){try{const v=JSON.parse(BRIDGE.photoInfo(!!rescan));ph.n=v.n;ph.name=v.n||v.name?v.name:''}catch(e){ph.n=0}}
+  else{ph.n=ph.web.length;ph.name=ph.n?'fotos escolhidas':''}
+  ph.list=[...Array(ph.n).keys()];
+  if(S.photoRand)for(let i=ph.list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ph.list[i],ph.list[j]]=[ph.list[j],ph.list[i]]}
+  ph.pos=-1;ph.err=0;if($('phNow'))$('phNow').textContent=ph.name?ph.name+' · '+ph.n+' foto'+(ph.n===1?'':'s'):'nenhuma escolhida'}
+function phSrc(i){if(!BRIDGE)return ph.web[i];const F=fullId==='wFot';
+  const w=F?Math.min(2400,Math.round(Math.max(screen.width,screen.height)*(devicePixelRatio||1))):1100;return `https://fotos.dva/${i}?w=${w}&n=${ph.n}`}
+function phShow(step){ph.last=Date.now();const msg=$('fMsg');
+  if(!ph.n){$('fA').classList.remove('on');$('fB').classList.remove('on');
+    msg.style.display='flex';msg.textContent=ph.name?'A pasta "'+ph.name+'" não tem fotos.':'Escolha uma pasta de fotos em ⚙ › Painel › Fotos.';return}
+  msg.style.display='none';ph.pos=((ph.pos<0&&step<=0?0:ph.pos+step)%ph.n+ph.n)%ph.n;
+  const im=new Image();
+  im.onload=()=>{ph.err=0;const nx=$(ph.cur?'fA':'fB'),cu=$(ph.cur?'fB':'fA');nx.src=im.src;nx.classList.add('on');cu.classList.remove('on');ph.cur^=1};
+  im.onerror=()=>{if(++ph.err<6)phShow(step||1)};
+  im.src=phSrc(ph.list[ph.pos])}
+function phTick(){if(!page||!S.widgets.fot||(fullId&&fullId!=='wFot'))return;if(Date.now()-ph.last>=S.photoSec*1000)phShow(1)}
+window.__rrPhotos=()=>{phInfo(false);phShow(1)};
+$('phPick').onclick=()=>{if(BRIDGE&&BRIDGE.pickPhotoFolder)BRIDGE.pickPhotoFolder();else $('phFile').click()};
+$('phRe').onclick=()=>{phInfo(true);phShow(1);hud('Fotos',ph.n+' foto'+(ph.n===1?'':'s'),null)};
+$('phFile').onchange=e=>{ph.web.forEach(u=>URL.revokeObjectURL(u));ph.web=[...e.target.files].map(f=>URL.createObjectURL(f));phInfo(false);phShow(1)};
+function fillFot(){phInfo(false);
+  const chips=(box,opts,key,after)=>{const b=$(box);b.innerHTML='';opts.forEach(([v,n])=>{const c=document.createElement('button');c.className='chip'+(S[key]===v?' on':'');c.textContent=n;
+    c.onclick=()=>{S[key]=v;save();fillFot();after&&after()};b.appendChild(c)})};
+  chips('phSec',[[5,'5 s'],[10,'10 s'],[20,'20 s'],[30,'30 s'],[60,'1 min'],[120,'2 min'],[300,'5 min']],'photoSec');
+  chips('phOrd',[[true,'Aleatória'],[false,'Em sequência']],'photoRand',()=>{phInfo(false);phShow(1)});
+  chips('phFit',[['contain','Foto inteira'],['cover','Preencher a tela']],'photoFit',()=>document.body.style.setProperty('--fit',S.photoFit))}
+document.body.style.setProperty('--fit',S.photoFit);
+function paintDev(){}function doPing(){}
 // pintura geral
 function paintPanel(full){
   if(!page)return;const now=new Date();
@@ -941,12 +971,12 @@ function paintPanel(full){
   $('pPlay').textContent=playing?'■':'▶';$('pPlay').classList.toggle('on',!!playing);
   const rem=sleepEnd?Math.ceil((sleepEnd-Date.now())/60000):0;$('pSleepB').innerHTML=MOON+(rem?rem+' min':'Dormir');$('pSleepB').classList.toggle('on',!!rem);
   $('pVolBar').style.width=S.vol+'%';paintSta();
-  if(full){paintWx();paintAlm();paintDev();paintTim()}
+  if(full){paintWx();paintAlm();paintTim()}
 }
 // movimento leve contra desgaste da tela
 let pj=0;function panelShift(){if(!page||!+S.drift){panel.style.transform='';return}pj++;const a=[0,3,5,8][S.drift];
   panel.style.transform=`translate(${(Math.sin(pj*.7)*a).toFixed(1)}px,${(Math.cos(pj*.5)*a).toFixed(1)}px)`}
-function panelMinute(){notesMidnight();loadWx();doPing();panelShift();
+function panelMinute(){loadWx();panelShift();if(new Date().getMinutes()%30===0&&BRIDGE){phInfo(true)}
   if(S.nightClock){const n=isNight();if(n&&page===1&&Date.now()-lastTouch>120000&&!tim.run){setPage(0);autoClock=true}else if(!n&&autoClock&&page===0){autoClock=false;setPage(1)}}}
 // configurações do painel
 function fillPnl(){
@@ -954,7 +984,7 @@ function fillPnl(){
   const wb=$('wBox');wb.innerHTML='';
   WIDGETS.forEach(([k,n])=>{const c=document.createElement('button');c.className='chip'+(S.widgets[k]?' on':'');c.textContent=n;
     c.onclick=()=>{S.widgets[k]=S.widgets[k]?0:1;save();c.classList.toggle('on');layoutPanel()};wb.appendChild(c)});
-  $('cityNow').textContent=S.city.n;
+  $('cityNow').textContent=S.city.n;fillFot();
 }
 $('cityGo').onclick=async()=>{const q=$('cityQ').value.trim();if(!q)return;const box=$('cityRes');box.innerHTML='<span class="small">buscando…</span>';
   try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=pt&name='+encodeURIComponent(q));const j=await r.json();box.innerHTML='';
@@ -967,10 +997,10 @@ $('cityQ').onkeydown=e=>{if(e.key==='Enter')$('cityGo').click()};
 /* ---------- laço principal ---------- */
 let lastSec=-1,tickN=0;
 function tick(force){const now=new Date();const s=now.getSeconds();
-  if(s!==lastSec||force){lastSec=s;if(page)paintPanel();else draw(now);if(!force){alarmCheck(now);sleepCheck();timCheck();if(s===0)panelMinute();tickN++;if(tickN%2===0&&!page)drift();if(s===0||tickN%10===0){applyLook();indicators();buildTop()}}}}
+  if(s!==lastSec||force){lastSec=s;if(page)paintPanel();else draw(now);if(!force){alarmCheck(now);sleepCheck();timCheck();phTick();if(s===0)panelMinute();tickN++;if(tickN%2===0&&!page)drift();if(s===0||tickN%10===0){applyLook();indicators();buildTop()}}}}
 setInterval(tick,200);
 addEventListener('resize',()=>{lastKey='';if(page)layoutPanel();tick(true)});
-applyLook();indicators();setPage(page);tick(true);drift();wake();loadWx();doPing();setInterval(doPing,30000);
+applyLook();indicators();setPage(page);tick(true);drift();wake();loadWx();phInfo(false);phShow(1);
 window.__rr={fire,S,openCfg};
 })();
 </script>
