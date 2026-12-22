@@ -9,6 +9,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.BatteryManager;
+import android.os.PowerManager;
+import android.provider.Settings;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -234,6 +236,24 @@ public class MainActivity extends Activity implements RadioService.Listener {
             });
         }
         @JavascriptInterface public String version() { return BuildConfigVersion.NAME; }
+        /** true quando o app já está fora da economia de bateria (Samsung: "Sem restrições"). */
+        @JavascriptInterface public boolean batteryFree() {
+            if (Build.VERSION.SDK_INT < 23) return true;
+            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+            return pm != null && pm.isIgnoringBatteryOptimizations(getPackageName());
+        }
+        /** Abre o pedido do Android para tirar o app da economia de bateria. */
+        @JavascriptInterface public void askBatteryFree() {
+            if (Build.VERSION.SDK_INT < 23) return;
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName())));
+                } catch (Exception e) {
+                    try { startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); }
+                    catch (Exception e2) { Toast.makeText(MainActivity.this, "Abra Configurações › Bateria e deixe o app sem restrições", Toast.LENGTH_LONG).show(); }
+                }
+            });
+        }
         /** Bateria para o Painel de Mesa: {"l":0.0-1.0,"c":true/false} */
         @JavascriptInterface public String battery() {
             Intent b = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
@@ -298,6 +318,7 @@ public class MainActivity extends Activity implements RadioService.Listener {
         RadioService.listener = this;
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         hideBars();
+        if (web != null && pageReady) web.evaluateJavascript("window.__rrBattery&&window.__rrBattery()", null);
     }
 
     // Não pausa o WebView em onPause/onStop: a rádio toca no serviço e continua.

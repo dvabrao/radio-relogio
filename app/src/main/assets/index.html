@@ -150,6 +150,13 @@ body.pnl #stage,body.pnl #ind{display:none}
 .nrow{display:flex;gap:8px;margin:6px 0;align-items:center}
 .nrow input{flex:1;background:#151515;color:#ddd;border:1px solid #333;border-radius:8px;padding:8px;font-size:15px;font-family:inherit}
 #cityRes .chip{margin:4px 4px 0 0}
+#batAsk{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:20px}
+#batAsk.show{display:flex}
+#batAsk .bbox{background:#141414;border:1px solid #333;border-radius:18px;max-width:520px;padding:22px 24px;color:#ddd;font-size:16px;line-height:1.45}
+#batAsk .bbox>b{font-size:20px;color:#fff}
+#batAsk .bb{display:flex;gap:12px;justify-content:flex-end;margin-top:14px}
+#batAsk .btn{font-size:16px;padding:10px 18px}
+#batAsk .btn.on{background:#ffb347;color:#000;border-color:#ffb347;font-weight:600}
 #wFot .wt{position:relative;z-index:3;color:#fff;text-shadow:0 1px 3px #000}
 .fimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease;z-index:1}
 .fimg.on{opacity:1}
@@ -384,6 +391,7 @@ body.col #panel{opacity:1}
           <tr><td>🌙 Dormir (quadro Rádio)</td><td>Para dormir: desliga a rádio sozinha. Cada toque muda o tempo: 15, 30, 45, 60, 90, 120 min e desligado. O volume abaixa devagar no final</td></tr>
           <tr><td>⚙ (canto do Painel)</td><td>Abre as configurações</td></tr>
           <tr><td>Quadro Timer / Cronômetro</td><td>Timer: contagem regressiva para o forno ou o fogão (5, 10, 25 ou 50 min, +1 min), apita no final. Cronômetro: conta o tempo para cima. Os dois correm ao mesmo tempo. Não mexem na rádio</td></tr>
+          <tr><td>Economia de bateria</td><td>Se o app pedir, toque em "Liberar agora" e depois em Permitir. Sem isso, o Samsung pode fechar o app e o alarme não tocar. Também dá para fazer em ⚙ › Sobre</td></tr>
           <tr><td>Quadro Fotos</td><td>Mostra as fotos de uma pasta do aparelho, trocando sozinho (tempo em ⚙ › Painel › Fotos). Ampliado, fica em tela cheia; deslize para o lado para passar a foto</td></tr>
           <tr><td>Quadro Alarmes</td><td>Liga e desliga os 3 alarmes com um toque. Ampliado, dá para mudar a hora e os dias. Rádio do alarme e soneca ficam em ⚙ › Alarmes</td></tr>
           <tr><td>Fonte do relógio</td><td>Em ⚙ › Relógio</td></tr>
@@ -419,12 +427,19 @@ body.col #panel{opacity:1}
         criado por <b style="font-size:inherit">Daniel Vale Abrão</b><br>
         contato: <a href="mailto:dvabrao@gmail.com">dvabrao@gmail.com</a><br><br>
         <span class="small">Ribeirão Preto · SP · 2026</span><br><br>
+        <span id="batStat" class="small"></span><br><button class="btn" id="bBat" style="font-size:14px;margin:8px 0 18px">Liberar da economia de bateria</button><br>
         <button class="btn" id="bResetAll" style="font-size:14px">Restaurar todas as configurações</button>
       </div>
     </div>
   </div>
 </div>
 
+<div id="batAsk"><div class="bbox">
+  <b>Deixe o app sempre funcionando</b>
+  <p>O Android (principalmente o Samsung) fecha sozinho apps que ficam muito tempo abertos, para economizar bateria. Aí o <b>alarme pode não tocar</b> e a <b>rádio pode parar</b> no meio da noite.</p>
+  <p>Toque em <b>Liberar agora</b> e depois em <b>Permitir</b>. O app fica como "Sem restrições".</p>
+  <div class="bb"><button class="btn" id="batLater">Depois</button><button class="btn on" id="batGo">Liberar agora</button></div>
+</div></div>
 <div id="alarm">
   <div id="alLbl"><svg class=ic viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8a2.5 2.5 0 0 0 2.4 2zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>Alarme</div>
   <div id="alTime">06:30</div>
@@ -439,7 +454,7 @@ body.col #panel{opacity:1}
 'use strict';
 const $=id=>document.getElementById(id);
 const BRIDGE=window.AndroidApp||null;
-const APP_VERSION='1.8';
+const APP_VERSION='1.9';
 const MOON='<svg class=ic viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>',BELL='<svg class=ic viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8a2.5 2.5 0 0 0 2.4 2zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>';
 
 /* ---------- configurações ---------- */
@@ -984,7 +999,7 @@ function fillPnl(){
   const wb=$('wBox');wb.innerHTML='';
   WIDGETS.forEach(([k,n])=>{const c=document.createElement('button');c.className='chip'+(S.widgets[k]?' on':'');c.textContent=n;
     c.onclick=()=>{S.widgets[k]=S.widgets[k]?0:1;save();c.classList.toggle('on');layoutPanel()};wb.appendChild(c)});
-  $('cityNow').textContent=S.city.n;fillFot();
+  $('cityNow').textContent=S.city.n;fillFot();batStatus();
 }
 $('cityGo').onclick=async()=>{const q=$('cityQ').value.trim();if(!q)return;const box=$('cityRes');box.innerHTML='<span class="small">buscando…</span>';
   try{const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=pt&name='+encodeURIComponent(q));const j=await r.json();box.innerHTML='';
@@ -994,13 +1009,25 @@ $('cityGo').onclick=async()=>{const q=$('cityQ').value.trim();if(!q)return;const
   catch(e){box.innerHTML='<span class="small">Sem internet para buscar agora.</span>'}};
 $('cityQ').onkeydown=e=>{if(e.key==='Enter')$('cityGo').click()};
 
+/* ---------- economia de bateria (Samsung) ---------- */
+const batFree=()=>!BRIDGE||!BRIDGE.batteryFree||BRIDGE.batteryFree();
+function batStatus(){const ok=batFree();if($('batStat'))$('batStat').textContent=BRIDGE&&BRIDGE.batteryFree?(ok?'✓ Bateria: sem restrições (alarme e rádio garantidos)':'⚠ Bateria: o Android pode fechar o app'):'';
+  if($('bBat'))$('bBat').style.display=BRIDGE&&BRIDGE.batteryFree&&!ok?'':'none';return ok}
+function batCheck(){if(batFree()){$('batAsk').classList.remove('show');return}
+  let skip=0;try{skip=+localStorage.getItem('rrdBatSkip')||0}catch(e){}
+  if(Date.now()>skip)$('batAsk').classList.add('show')}
+$('batGo').onclick=()=>{BRIDGE.askBatteryFree()};
+$('batLater').onclick=()=>{try{localStorage.setItem('rrdBatSkip',Date.now()+3*864e5)}catch(e){}$('batAsk').classList.remove('show')};
+$('bBat').onclick=()=>{BRIDGE.askBatteryFree()};
+window.__rrBattery=()=>{const was=$('batAsk').classList.contains('show');if(batStatus()){$('batAsk').classList.remove('show');if(was)hud('Bateria','liberada ✓',null)}};
+
 /* ---------- laço principal ---------- */
 let lastSec=-1,tickN=0;
 function tick(force){const now=new Date();const s=now.getSeconds();
   if(s!==lastSec||force){lastSec=s;if(page)paintPanel();else draw(now);if(!force){alarmCheck(now);sleepCheck();timCheck();phTick();if(s===0)panelMinute();tickN++;if(tickN%2===0&&!page)drift();if(s===0||tickN%10===0){applyLook();indicators();buildTop()}}}}
 setInterval(tick,200);
 addEventListener('resize',()=>{lastKey='';if(page)layoutPanel();tick(true)});
-applyLook();indicators();setPage(page);tick(true);drift();wake();loadWx();phInfo(false);phShow(1);
+applyLook();indicators();setPage(page);tick(true);drift();wake();loadWx();phInfo(false);phShow(1);batStatus();setTimeout(batCheck,1500);
 window.__rr={fire,S,openCfg};
 })();
 </script>
