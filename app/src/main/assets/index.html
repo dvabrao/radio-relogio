@@ -508,7 +508,7 @@ body.col #panel{opacity:1}
 'use strict';
 const $=id=>document.getElementById(id);
 const BRIDGE=window.AndroidApp||null;
-const APP_VERSION='2.3';
+const APP_VERSION='2.4';
 const MOON='<svg class=ic viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>',BELL='<svg class=ic viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8a2.5 2.5 0 0 0 2.4 2zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>';
 
 /* ---------- configurações ---------- */
@@ -558,8 +558,17 @@ const RADIOS_DEF=[
  {k:'BEAT',n:'SomaFM Beat Blender · house',g:'DJ/Dance',u:'https://ice1.somafm.com/beatblender-128-mp3'},
  {k:'RPMN',n:'Radio Paradise · Main Mix (alta qualidade)',g:'Rock',u:'https://stream.radioparadise.com/mp3-320'},
  {k:'RPRK',n:'Radio Paradise · Rock Mix (alta qualidade)',g:'Rock',u:'https://stream.radioparadise.com/rock-320'},
- {k:'RPML',n:'Radio Paradise · Mellow Mix (alta qualidade)',g:'Flashback',u:'https://stream.radioparadise.com/mellow-320'}
+ {k:'RPML',n:'Radio Paradise · Mellow Mix (alta qualidade)',g:'Flashback',u:'https://stream.radioparadise.com/mellow-320'},
+ {k:'DNCRO',n:'Dance FM · Romênia',g:'DJ/Dance',u:'https://edge126.rcs-rds.ro/profm/dancefm.mp3'},
+ {k:'DJRO',n:'DJ Radio · Romênia',g:'DJ/Dance',u:'https://stream.djradio.ro/radio/8000/stream.mp3'},
+ {k:'KISRO',n:'Kiss FM · Romênia',g:'DJ/Dance',u:'https://live.kissfm.ro/kissfm.aacp'},
+ {k:'M80RO',n:'Magic 80s Hits · Romênia',g:'Flashback',u:'https://live.kissfm.ro/Magic-80s'},
+ {k:'M90RO',n:'Magic 90s Hits · Romênia',g:'Flashback',u:'https://live.kissfm.ro/Magic-90s'},
+ {k:'MGLRO',n:'Magic Gold Hits · Romênia',g:'Flashback',u:'https://live.magicfm.ro/magic.gold.hits'},
+ {k:'MAGRO',n:'Magic FM · Romênia',g:'Flashback',u:'https://live.magicfm.ro/magicfm.aacp'},
+ {k:'RCKRO',n:'Rock FM · Romênia',g:'Rock',u:'https://live.rockfm.ro/rockfm.aacp'}
 ];
+const RADIOS_V4=['DNCRO','DJRO','KISRO','M80RO','M90RO','MGLRO','MAGRO','RCKRO'];
 const GENRES=['DJ/Dance','Flashback','Rock','Country','Brasil','Notícias'];
 const mkAlarm=t=>({on:false,time:t,days:[0,1,1,1,1,1,0],src:'beep',vol:80,ramp:60,snooze:5});
 const DEF={font:'led',size:70,dateSize:40,sec:true,date:true,week:true,h24:true,sep:'.',drift:1,ghost:false,
@@ -577,8 +586,9 @@ function load(){try{S=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(l
   if(false){Object.assign(S,{night:true,ns:'23:00',ne:'07:00',nbri:15,eve:true,es:'18:00',ebri:40,nightClock:true,lightV:2});
     if(S.radios&&!S.radios.some(r=>r.k==='BTWN'))S.radios.push({k:'BTWN',n:'Boystown Live Chicago',u:'https://boystownlive.com/audio/btl.mp3?v=2'});setTimeout(save,500)}delete S.notes;
   if(!Array.isArray(S.radios)||!S.radios.length)S.radios=JSON.parse(JSON.stringify(RADIOS_DEF));
-  if(S.radV!==3){S.radios.forEach(r=>{if(r.g===undefined){const d=RADIOS_DEF.find(x=>x.k===r.k);r.g=d?d.g:''}});
+  if(!(S.radV>=3)){S.radios.forEach(r=>{if(r.g===undefined){const d=RADIOS_DEF.find(x=>x.k===r.k);r.g=d?d.g:''}});
     RADIOS_DEF.forEach(d=>{if(!S.radios.some(r=>r.k===d.k))S.radios.push(Object.assign({},d))});S.radV=3;setTimeout(save,500)}
+  if(S.radV===3){RADIOS_DEF.forEach(d=>{if(RADIOS_V4.includes(d.k)&&!S.radios.some(r=>r.k===d.k))S.radios.push(Object.assign({},d))});S.radV=4;setTimeout(save,500)}
   if(!Array.isArray(S.alarms)||S.alarms.length<3)S.alarms=DEF.alarms;}
 let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('rrd',JSON.stringify(S))}catch(e){}},300)}
 load();
