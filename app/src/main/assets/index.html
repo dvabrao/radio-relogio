@@ -83,7 +83,8 @@ svg{display:block;overflow:visible}
 .card h3{margin:2px 0 6px;font-size:15px;color:#ddd;display:flex;align-items:center;justify-content:space-between}
 .days{display:flex;gap:5px;flex-wrap:wrap}
 .days .chip{min-width:40px;text-align:center;padding:7px 6px}
-.rad{display:grid;grid-template-columns:70px 1fr 1.6fr 36px;gap:6px;align-items:center;margin:6px 0}
+.rad{display:grid;grid-template-columns:62px 1.2fr 92px 1.5fr 34px;gap:6px;align-items:center;margin:6px 0}
+@media (max-width:560px){.rad{grid-template-columns:54px 1fr 74px 34px}.rad>:nth-child(4){grid-column:1/-1}}
 .rad input{width:100%;background:#151515;color:#ddd;border:1px solid #333;border-radius:8px;padding:7px;font-size:13px}
 .x{background:#2a1515;color:#f88;border:1px solid #533;border-radius:8px;height:34px}
 .small{font-size:12px;color:#777;line-height:1.5}
@@ -207,6 +208,15 @@ body.col #pCfg{opacity:1}
 #pSta{display:flex;flex-wrap:wrap;gap:calc(1*var(--u));justify-content:center;margin-top:calc(1.6*var(--u));overflow-y:auto;touch-action:pan-y}
 #pSta .pb{font-size:calc(2.4*var(--u));padding:calc(.9*var(--u)) calc(1.5*var(--u));font-weight:600}
 #pSta .pb.on{background:var(--c);color:#000}
+#pGen{display:flex;gap:calc(.8*var(--u));flex-wrap:wrap;justify-content:center;margin-top:calc(1.4*var(--u))}
+.gch{font-family:inherit;font-size:calc(2*var(--u));padding:calc(.7*var(--u)) calc(1.6*var(--u));border-radius:calc(3*var(--u));border:1px solid #333;background:#141414;color:var(--c);cursor:pointer}
+.gch.on{background:var(--c);color:#000;border-color:var(--c)}
+body.col .gch{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35);color:#fff}
+body.col .gch.on{background:#fff;color:#222}
+#pSta.tiles{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(calc(26*var(--u)),1fr));gap:calc(1.2*var(--u))!important;align-content:start;flex:1;min-height:0;padding:calc(.6*var(--u)) calc(.4*var(--u)) calc(2*var(--u))}
+.w.full #pSta.tiles .pb{display:flex!important;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;min-height:calc(10*var(--u));padding:calc(1.2*var(--u)) calc(1.8*var(--u))!important;border-radius:calc(1.8*var(--u))!important;font-size:calc(2.5*var(--u))!important;line-height:1.2}
+.w.full #pSta.tiles .pb b{font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.w.full #pSta.tiles .pb small{font-size:calc(1.8*var(--u));opacity:.85;margin-top:calc(.5*var(--u));font-weight:500}
 /* painel colorido durante o dia */
 body.col .w{--c:#fff;color:#fff;border:0;box-shadow:0 .6vmin 2vmin rgba(0,0,0,.5)}
 body.col #wClk{background:linear-gradient(135deg,#ff9800,#f4511e 55%,#e91e63)}
@@ -248,7 +258,7 @@ body.col #panel{opacity:1}
     <div id="pRName"></div><div id="pRState" class="dim"></div>
     <div class="prow"><button class="pb round" id="pVolDn">−</button><button class="pb round main" id="pPlay">▶</button><button class="pb round" id="pVolUp">+</button><button class="pb" id="pSleepB"></button></div>
     <div class="volbar"><i id="pVolBar"></i></div>
-    <div id="pSta"></div></div></div>
+    <div id="pGen"></div><div id="pSta"></div></div></div>
   <div class="w" id="wTim"><div class="wt"><span id="pTimT">Timer</span><span class="hint dim"></span></div><div class="wb">
     <div class="prow tmode"><button class="pb" id="pModeT">Timer</button><button class="pb" id="pModeC">Cronômetro</button></div>
     <div id="pTim" class="big">25:00</div><div id="pTimLbl" class="dim">parado</div>
@@ -330,7 +340,8 @@ body.col #panel{opacity:1}
       <div class="it"><label>Volume</label><input type="range" id="sVol" min="0" max="100"><span class="val" id="vVol"></span></div>
       <div class="it"><label>Timer padrão para desligar</label><select id="sSleepDef"></select></div>
       <div class="card"><h3>Rádios</h3>
-        <div class="rad small"><span>Botão</span><span>Nome</span><span>Endereço</span><span></span></div>
+        <div class="rad small"><span>Botão</span><span>Nome</span><span>Estilo</span><span>Endereço</span><span></span></div>
+        <datalist id="genreList"></datalist>
         <div id="radList"></div>
         <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
           <button class="btn" id="radAdd" style="font-size:14px">+ Adicionar rádio</button>
@@ -469,22 +480,37 @@ body.col #panel{opacity:1}
 'use strict';
 const $=id=>document.getElementById(id);
 const BRIDGE=window.AndroidApp||null;
-const APP_VERSION='2.0';
+const APP_VERSION='2.1';
 const MOON='<svg class=ic viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>',BELL='<svg class=ic viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8a2.5 2.5 0 0 0 2.4 2zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>';
 
 /* ---------- configurações ---------- */
 const RADIOS_DEF=[
- {k:'DIAR',n:'Diário FM 99.7',u:'https://rrdns-megasistema.webnow.com.br/diario.aac'},
- {k:'MLDY',n:'Melody FM 94.1',u:'https://sc4s.cdn.upx.com:8080/stream'},
- {k:'JPNW',n:'JP News 107.5',u:'https://servidor15.brlogic.com:7168/live'},
- {k:'JPFM',n:'JP FM Curitiba 103.9',u:'https://ice4.fabricahost.com.br/jpcuritiba'},
- {k:'CLSC',n:'Classic Pan',u:'https://stream.zeno.fm/rtk4pzcome3vv'},
- {k:'89RK',n:'89 FM A Rádio Rock',u:'https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_89FM_SC'},
- {k:'MIX',n:'Mix FM 106.3',u:'https://playerservices.streamtheworld.com/api/livestream-redirect/MIXFM_SAOPAULOAAC_SC'},
- {k:'TRNS',n:'Transamérica 100.1',u:'https://playerservices.streamtheworld.com/api/livestream-redirect/RT_SPAAC_SC'},
- {k:'ANT1',n:'Antena 1 94.5',u:'http://antena1.newradio.it/stream2'},
- {k:'BTWN',n:'Boystown Live Chicago',u:'https://boystownlive.com/audio/btl.mp3?v=2'}
+ {k:'DIAR',n:'Diário FM 99.7',g:'Brasil',u:'https://rrdns-megasistema.webnow.com.br/diario.aac'},
+ {k:'MLDY',n:'Melody FM 94.1',g:'Flashback',u:'https://sc4s.cdn.upx.com:8080/stream'},
+ {k:'JPNW',n:'JP News 107.5',g:'Notícias',u:'https://servidor15.brlogic.com:7168/live'},
+ {k:'JPFM',n:'JP FM Curitiba 103.9',g:'DJ/Dance',u:'https://ice4.fabricahost.com.br/jpcuritiba'},
+ {k:'CLSC',n:'Classic Pan',g:'Flashback',u:'https://stream.zeno.fm/rtk4pzcome3vv'},
+ {k:'89RK',n:'89 FM A Rádio Rock',g:'Rock',u:'https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_89FM_SC'},
+ {k:'MIX',n:'Mix FM 106.3',g:'Brasil',u:'https://playerservices.streamtheworld.com/api/livestream-redirect/MIXFM_SAOPAULOAAC_SC'},
+ {k:'TRNS',n:'Transamérica 100.1',g:'Brasil',u:'https://playerservices.streamtheworld.com/api/livestream-redirect/RT_SPAAC_SC'},
+ {k:'ANT1',n:'Antena 1 94.5',g:'Flashback',u:'http://antena1.newradio.it/stream2'},
+ {k:'BTWN',n:'Boystown Live Chicago',g:'DJ/Dance',u:'https://boystownlive.com/audio/btl.mp3?v=2'},
+ {k:'JPFLN',n:'Jovem Pan FM Florianópolis',g:'DJ/Dance',u:'https://live.paineldj.com.br/proxy/jfloripa?mp=/stream'},
+ {k:'FLASH',n:'Flash Hits · dance 80/90',g:'DJ/Dance',u:'https://radio.flashhits.com.br/mp3'},
+ {k:'MAGIC',n:'Magic Party Mix · Romênia',g:'DJ/Dance',u:'https://live.magicfm.ro/magic.party.mix'},
+ {k:'EURO',n:'EuroDance 90 · França',g:'DJ/Dance',u:'https://stream-eurodance90.fr/radio/8000/128.mp3'},
+ {k:'RMBR',n:'Remember4U · Espanha',g:'DJ/Dance',u:'https://radio.remember4u.es/live'},
+ {k:'EXIT',n:'80 Éxitos · Espanha',g:'Flashback',u:'https://80sexitos.stream.laut.fm/80sexitos'},
+ {k:'POOL',n:'Pool FM · disco 70/80',g:'Flashback',u:'https://radios.poolwebwork.com.br/8010/stream'},
+ {k:'STFB',n:'Studio Flashback',g:'Flashback',u:'https://stream.zeno.fm/6gv76f1xruquv'},
+ {k:'BTSD',n:'Rádio Bateu Saudade',g:'Flashback',u:'https://kauankubaski.stream.laut.fm/kauankubaski'},
+ {k:'VRGN',n:'Virgin Radio · Itália',g:'Rock',u:'https://icy.unitedradio.it/Virgin.mp3'},
+ {k:'ROCK',n:'181.FM The Rock · EUA',g:'Rock',u:'https://listen.181fm.com/181-hardrock_128k.mp3'},
+ {k:'KICK',n:"181.FM Kickin' Country",g:'Country',u:'https://listen.181fm.com/181-kickincountry_128k.mp3'},
+ {k:'C90S',n:"181.FM 90's Country",g:'Country',u:'https://listen.181fm.com/181-90scountry_128k.mp3'},
+ {k:'OTLW',n:'Outlaw Country · Texas',g:'Country',u:'https://r.bgp.rodeo/listen/outlaw/radio.mp3'}
 ];
+const GENRES=['DJ/Dance','Flashback','Rock','Country','Brasil','Notícias'];
 const mkAlarm=t=>({on:false,time:t,days:[0,1,1,1,1,1,0],src:'beep',vol:80,ramp:60,snooze:5});
 const DEF={font:'led',size:70,dateSize:40,sec:true,date:true,week:true,h24:true,sep:'.',drift:1,ghost:false,
   color:'#ffb347',bri:50,night:true,ns:'23:00',ne:'07:00',nbri:15,eve:true,es:'18:00',ebri:40,ncolor:'#ff4d4d',
@@ -497,6 +523,8 @@ function load(){try{S=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(l
   if(S.lightV!==2){Object.assign(S,{night:true,ns:'23:00',ne:'07:00',nbri:15,eve:true,es:'18:00',ebri:40,nightClock:true,lightV:2});
     if(S.radios&&!S.radios.some(r=>r.k==='BTWN'))S.radios.push({k:'BTWN',n:'Boystown Live Chicago',u:'https://boystownlive.com/audio/btl.mp3?v=2'});setTimeout(save,500)}delete S.notes;
   if(!Array.isArray(S.radios)||!S.radios.length)S.radios=JSON.parse(JSON.stringify(RADIOS_DEF));
+  if(S.radV!==3){S.radios.forEach(r=>{if(r.g===undefined){const d=RADIOS_DEF.find(x=>x.k===r.k);r.g=d?d.g:''}});
+    RADIOS_DEF.forEach(d=>{if(!S.radios.some(r=>r.k===d.k))S.radios.push(Object.assign({},d))});S.radV=3;setTimeout(save,500)}
   if(!Array.isArray(S.alarms)||S.alarms.length<3)S.alarms=DEF.alarms;}
 let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('rrd',JSON.stringify(S))}catch(e){}},300)}
 load();
@@ -760,7 +788,7 @@ let hudT;function hud(t,v,pct){$('hudT').textContent=t+': '+v;$('hudB').parentNo
 const pts=new Map();let g0=null;
 const stage=document.body;
 stage.addEventListener('pointerdown',e=>{
-  lastTouch=Date.now();if(e.target.closest('#ctl .row,#cfg,#alarm,#panel button,#panel input,#pCfg'))return;
+  lastTouch=Date.now();if(e.target.closest('#ctl .row,#cfg,#alarm,#panel button,#panel input,#pCfg')||(fullId==='wRad'&&e.target.closest('#pSta,#pGen')))return;
   pts.set(e.pointerId,{x:e.clientX,y:e.clientY});unlockAudio();wake();
   if(pts.size===1)g0={el:e.target.closest('.w'),type:'tap',x:e.clientX,y:e.clientY,t:Date.now(),side:e.clientX<innerWidth/2?'L':'R',bri:curBri(),vol:S.vol};
   else if(pts.size===2){const[a,b]=[...pts.values()];g0={type:'pinch',d:Math.hypot(a.x-b.x,a.y-b.y),size:S.size};}
@@ -829,14 +857,14 @@ function fillCfg(){
 }
 function fillCfgFonts(){fillCfg()}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function radList(){const L=$('radList');L.innerHTML='';
+function radList(){const L=$('radList');L.innerHTML='';$('genreList').innerHTML=GENRES.map(x=>`<option value="${esc(x)}">`).join('');
   S.radios.forEach((r,i)=>{const d=document.createElement('div');d.className='rad';
-    d.innerHTML=`<input value="${esc(r.k)}" maxlength="5"><input value="${esc(r.n)}"><input value="${esc(r.u)}" type="url"><button class="x">✕</button>`;
-    const [k,n,u,x]=d.children;
+    d.innerHTML=`<input value="${esc(r.k)}" maxlength="5"><input value="${esc(r.n)}"><input value="${esc(r.g||'')}" list="genreList" placeholder="estilo"><input value="${esc(r.u)}" type="url"><button class="x">✕</button>`;
+    const [k,n,g,u,x]=d.children;g.onchange=()=>{r.g=g.value.trim();save()};
     k.onchange=()=>{const old=r.k;r.k=k.value.toUpperCase().trim()||old;k.value=r.k;S.alarms.forEach(a=>{if(a.src===old)a.src=r.k});if(S.last===old)S.last=r.k;save()};
     n.onchange=()=>{r.n=n.value;save()};u.onchange=()=>{r.u=u.value.trim();save()};
     x.onclick=()=>{if(S.radios.length<2)return;S.radios.splice(i,1);save();radList()};L.appendChild(d)})}
-$('radAdd').onclick=()=>{S.radios.push({k:'NOVA',n:'Nova rádio',u:'https://'});save();radList()};
+$('radAdd').onclick=()=>{S.radios.push({k:'NOVA',n:'Nova rádio',g:'',u:'https://'});save();radList()};
 $('radReset').onclick=()=>{S.radios=JSON.parse(JSON.stringify(RADIOS_DEF));save();radList()};
 const DN=['D','S','T','Q','Q','S','S'];
 function alList(){const L=$('alList');L.innerHTML='';
@@ -922,9 +950,16 @@ const volStep=d=>{S.vol=Math.max(0,Math.min(100,S.vol+d));if(!alarmOn)setVol(S.v
 $('pVolDn').onclick=()=>volStep(-10);$('pVolUp').onclick=()=>volStep(10);
 $('wClk').onclick=()=>setPage(0,true);
 const STC=['#e53935','#fb8c00','#f9a825','#43a047','#00acc1','#1e88e5','#5e35b1','#d81b60','#6d4c41','#00897b'];
-let staKey='';function paintSta(){const k=S.radios.map(r=>r.k).join()+'|'+playing+'|'+fullId;if(k===staKey)return;staKey=k;const box=$('pSta');box.innerHTML='';
-  S.radios.forEach(r=>{const x=document.createElement('button');x.className='pb'+(playing===r.k?' on':'');x.textContent=fullId==='wRad'?r.n:r.k;x.title=r.n;x.style.setProperty('--sc',STC[S.radios.indexOf(r)%STC.length]);
-    x.onclick=()=>{playing===r.k?stopRadio():playRadio(r.k);paintPanel()};box.appendChild(x)})}
+let staKey='';function paintSta(){const F=fullId==='wRad';const gs=[...new Set(S.radios.map(r=>r.g).filter(Boolean))].sort((x,y)=>{const i=GENRES.indexOf(x),j=GENRES.indexOf(y);return (i<0?99:i)-(j<0?99:j)});
+  if(S.radF&&!gs.includes(S.radF))S.radF='';
+  const k=S.radios.map(r=>r.k+r.n+r.g).join()+'|'+playing+'|'+fullId+'|'+S.radF;if(k===staKey)return;staKey=k;const box=$('pSta'),gb=$('pGen');box.innerHTML='';gb.innerHTML='';
+  box.classList.toggle('tiles',F);gb.style.display=F&&gs.length>1?'':'none';
+  if(F&&gs.length>1)['',...gs].forEach(g=>{const c=document.createElement('button');c.className='gch'+((S.radF||'')===g?' on':'');
+    c.textContent=g?g+' ('+S.radios.filter(r=>r.g===g).length+')':'Todas ('+S.radios.length+')';c.onclick=()=>{S.radF=g;save();paintSta()};gb.appendChild(c)});
+  S.radios.forEach((r,i)=>{if(F&&S.radF&&r.g!==S.radF)return;const x=document.createElement('button');x.className='pb'+(playing===r.k?' on':'');x.title=r.n;x.style.setProperty('--sc',STC[i%STC.length]);
+    if(F){x.innerHTML=`<b>${esc(r.n)}</b><small>${playing===r.k?'♪ tocando':esc(r.g||'')}</small>`}else x.textContent=r.k;
+    x.onclick=()=>{playing===r.k?stopRadio():playRadio(r.k);paintPanel()};box.appendChild(x)});
+  if(F){const on=box.querySelector('.on');if(on&&on.scrollIntoView&&!box.dataset.sc){box.dataset.sc=1;on.scrollIntoView({block:'nearest'})}}else delete box.dataset.sc}
 $('pSleepB').onclick=()=>{$('bSleep').click();paintPanel()};
 // timer (contagem regressiva) e cronômetro
 let tim={dur:25*60,left:25*60,end:0,run:false,ring:0},cro={run:false,t0:0,acc:0},tmode='tim';
