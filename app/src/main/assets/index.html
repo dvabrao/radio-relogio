@@ -151,6 +151,43 @@ body.pnl #stage,body.pnl #ind{display:none}
 .nrow{display:flex;gap:8px;margin:6px 0;align-items:center}
 .nrow input{flex:1;background:#151515;color:#ddd;border:1px solid #333;border-radius:8px;padding:8px;font-size:15px;font-family:inherit}
 #cityRes .chip{margin:4px 4px 0 0}
+/* rádio estilo central multimídia */
+#wRad .wb.rlay{display:grid;grid-template-columns:1.2fr 1fr;gap:calc(2*var(--u));justify-content:stretch;min-height:0}
+.rlist{display:flex;flex-direction:column;min-height:0;min-width:0}
+#wRad #pGen{display:flex;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;gap:calc(.8*var(--u));margin:0 0 calc(1*var(--u));flex:0 0 auto;scrollbar-width:none}
+#wRad #pGen .gch{flex:0 0 auto;font-size:calc(2.3*var(--u))}
+#pSta{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:calc(.7*var(--u));touch-action:pan-y;padding-right:calc(.4*var(--u))}
+#pSta .ri{display:flex;align-items:center;gap:calc(1.2*var(--u));width:100%;text-align:left;font-family:inherit;cursor:pointer;
+  border-radius:calc(1.4*var(--u));padding:calc(1*var(--u)) calc(1.4*var(--u));font-size:calc(2.9*var(--u));min-height:calc(6.6*var(--u));
+  background:#161616;border:1px solid #2a2a2a;color:var(--c);flex:0 0 auto}
+#pSta .ri i{width:calc(1.8*var(--u));height:calc(1.8*var(--u));border-radius:50%;background:var(--sc);flex:0 0 auto}
+#pSta .ri span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+#pSta .ri small{font-size:.75em;opacity:.75;flex:0 0 auto}
+#pSta .ri.on{background:var(--sc);color:#fff;border-color:transparent}
+#pSta .ri.on i{background:#fff}
+body.col #pSta .ri{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.25);color:#fff}
+body.col #pSta .ri.on{background:var(--sc);box-shadow:0 0 0 calc(.4*var(--u)) #fff inset}
+.rplay{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(1.4*var(--u));min-width:0;text-align:center}
+#wRad #pRName{font-size:calc(3.4*var(--u));line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;text-align:center}
+#wRad #pRState{margin:0;font-size:calc(2.3*var(--u));min-height:0}
+#wRad .pb.round{width:calc(8*var(--u));height:calc(8*var(--u));font-size:calc(3.2*var(--u))}
+#wRad .pb.round.main{width:calc(11*var(--u));height:calc(11*var(--u));font-size:calc(4.6*var(--u))}
+#wRad .pb.round.sm{width:calc(6.4*var(--u));height:calc(6.4*var(--u))}
+.vrow{display:flex;align-items:center;gap:calc(1.2*var(--u));width:100%;max-width:calc(44*var(--u))}
+#wRad .vrow .volbar{flex:1;margin:0}
+#wRad #pSleepB{font-size:calc(2.6*var(--u))}
+#wRad:not(.full) .rplay{gap:calc(1*var(--u))}
+#wRad:not(.full) .rplay .prow{flex-wrap:nowrap;gap:calc(.8*var(--u))}
+#wRad:not(.full) .pb.round{width:calc(6.4*var(--u));height:calc(6.4*var(--u));font-size:calc(2.6*var(--u))}
+#wRad:not(.full) .pb.round.main{width:calc(9*var(--u));height:calc(9*var(--u));font-size:calc(3.8*var(--u))}
+#wRad:not(.full) .pb.round.sm{width:calc(5.4*var(--u));height:calc(5.4*var(--u))}
+#wRad:not(.full) #pRName{font-size:calc(2.9*var(--u))}
+#wRad:not(.full) #pSleepB{font-size:calc(2.2*var(--u));padding:calc(.7*var(--u)) calc(1.4*var(--u))}
+@media (orientation:portrait){#wRad:not(.full) .wb.rlay{grid-template-columns:1fr;grid-template-rows:auto 1fr}#wRad:not(.full) .rplay{order:-1;gap:calc(1*var(--u))}#wRad:not(.full) #pSleepB{display:none}}
+/* timer: botões no título, sem sobrepor */
+#wTim .wt .tmode{display:flex;gap:calc(.8*var(--u));margin:0}
+#wTim .wb{justify-content:flex-start}
+#wTim .wb>:first-child{margin-top:auto}#wTim .wb>:last-child{margin-bottom:auto}
 #batAsk{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:20px}
 #batAsk.show{display:flex}
 #batAsk .bbox{background:#141414;border:1px solid #333;border-radius:18px;max-width:520px;padding:22px 24px;color:#ddd;font-size:16px;line-height:1.45}
@@ -171,10 +208,6 @@ body.fotfull #wFot.full .wt{display:none}
 body.fotfull #wFot.full .fimg{object-fit:var(--fit,contain)}
 body.fotfull #pCfg{display:none!important}
 @media (orientation:portrait){.w .hint::after,#wClk .hint::after{content:"⤢"!important}#panel.zoom .w.full .hint::after{content:"✕"!important}}
-#pSta{margin-top:calc(1*var(--u))!important;gap:calc(.8*var(--u))!important}
-#pSta .pb{padding:calc(.7*var(--u)) calc(1.4*var(--u))!important}
-.w.full #pSta .pb{padding:calc(1*var(--u)) calc(1.8*var(--u))!important}
-#wRad .wt{margin-bottom:0}
 .tmode{margin-bottom:calc(1.2*var(--u))}
 .tmode .pb{font-size:calc(2.2*var(--u));padding:calc(.7*var(--u)) calc(1.8*var(--u))}
 #wTim.cro #pTimPre,#wTim.cro #pTimPlus{display:none}
@@ -200,23 +233,15 @@ body.fotfull #pCfg{display:none!important}
 .hrs{display:flex;gap:calc(1.4*var(--u));margin-top:calc(2*var(--u));justify-content:space-between;font-size:calc(2.2*var(--u));text-align:center}
 .hrs svg{width:calc(4.5*var(--u));height:calc(4.5*var(--u));display:block;margin:calc(.4*var(--u)) auto}
 .w.full .days4{grid-template-columns:repeat(6,1fr)}
-.w.full #pSta .pb{font-size:calc(2.2*var(--u));padding:calc(1*var(--u)) calc(1.8*var(--u))}
 #pCfg{position:fixed;right:calc(2.2*var(--u));bottom:calc(1*var(--u));z-index:16;display:none;background:#161616;color:var(--c);border:1px solid #2a2a2a;border-radius:50%;width:calc(5.4*var(--u));height:calc(5.4*var(--u));font-size:calc(3*var(--u));cursor:pointer;opacity:var(--op)}
 body.pnl #pCfg{display:block}
 body.col #pCfg{opacity:1}
 #wClk{cursor:pointer}
-#pSta{display:flex;flex-wrap:wrap;gap:calc(1*var(--u));justify-content:center;margin-top:calc(1.6*var(--u));overflow-y:auto;touch-action:pan-y}
-#pSta .pb{font-size:calc(2.4*var(--u));padding:calc(.9*var(--u)) calc(1.5*var(--u));font-weight:600}
-#pSta .pb.on{background:var(--c);color:#000}
 #pGen{display:flex;gap:calc(.8*var(--u));flex-wrap:wrap;justify-content:center;margin-top:calc(1.4*var(--u))}
 .gch{font-family:inherit;font-size:calc(2*var(--u));padding:calc(.7*var(--u)) calc(1.6*var(--u));border-radius:calc(3*var(--u));border:1px solid #333;background:#141414;color:var(--c);cursor:pointer}
 .gch.on{background:var(--c);color:#000;border-color:var(--c)}
 body.col .gch{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.35);color:#fff}
 body.col .gch.on{background:#fff;color:#222}
-#pSta.tiles{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(calc(26*var(--u)),1fr));gap:calc(1.2*var(--u))!important;align-content:start;flex:1;min-height:0;padding:calc(.6*var(--u)) calc(.4*var(--u)) calc(2*var(--u))}
-.w.full #pSta.tiles .pb{display:flex!important;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;min-height:calc(10*var(--u));padding:calc(1.2*var(--u)) calc(1.8*var(--u))!important;border-radius:calc(1.8*var(--u))!important;font-size:calc(2.5*var(--u))!important;line-height:1.2}
-.w.full #pSta.tiles .pb b{font-weight:700;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.w.full #pSta.tiles .pb small{font-size:calc(1.8*var(--u));opacity:.85;margin-top:calc(.5*var(--u));font-weight:500}
 /* painel colorido durante o dia */
 body.col .w{--c:#fff;color:#fff;border:0;box-shadow:0 .6vmin 2vmin rgba(0,0,0,.5)}
 body.col #wClk{background:linear-gradient(135deg,#ff9800,#f4511e 55%,#e91e63)}
@@ -233,8 +258,6 @@ body.col .w .dim{opacity:.85}
 body.col .w .pb{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff}
 body.col .w .pb.on{background:#fff;color:#222}
 body.col .volbar{background:rgba(255,255,255,.3)}
-body.col #pSta .pb{background:var(--sc);border:0;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
-body.col #pSta .pb.on{background:var(--sc);color:#fff;box-shadow:0 0 0 calc(.5*var(--u)) #fff}
 body.col .su{fill:#ffd600;stroke:#ffd600}
 body.col .cl{fill:#ffffff;opacity:1}
 body.col .cl2{fill:#eceff1}
@@ -242,10 +265,6 @@ body.col .dr{stroke:#b3e5fc}
 body.col .bo{fill:#ffeb3b}
 body.col .fg{stroke:#eceff1}
 body.col #panel{opacity:1}
-#wRad .pb.round{width:calc(7.5*var(--u));height:calc(7.5*var(--u))}
-#wRad .pb.round.main{width:calc(10*var(--u));height:calc(10*var(--u))}
-#wRad #pRState{margin:.3vmin 0 1vmin}
-#wRad .volbar{margin-top:calc(1.2*var(--u))}
 </style>
 </head>
 <body>
@@ -254,13 +273,13 @@ body.col #panel{opacity:1}
 <div id="panel">
   <div class="w" id="wClk"><div class="wt">Hoje<span class="hint dim"></span></div><div class="wb"><div id="pClock"></div><div id="pDate"></div><div id="pAlarm" class="dim"></div></div></div>
   <div class="w" id="wWx"><div class="wt"><span id="pCity">Clima</span><span class="hint dim"></span></div><div class="wb" id="pWx"><div class="dim">carregando o clima…</div></div></div>
-  <div class="w" id="wRad"><div class="wt">Rádio<span class="hint dim"></span></div><div class="wb" style="justify-content:flex-start">
-    <div id="pRName"></div><div id="pRState" class="dim"></div>
-    <div class="prow"><button class="pb round" id="pVolDn">−</button><button class="pb round main" id="pPlay">▶</button><button class="pb round" id="pVolUp">+</button><button class="pb" id="pSleepB"></button></div>
-    <div class="volbar"><i id="pVolBar"></i></div>
-    <div id="pGen"></div><div id="pSta"></div></div></div>
-  <div class="w" id="wTim"><div class="wt"><span id="pTimT">Timer</span><span class="hint dim"></span></div><div class="wb">
-    <div class="prow tmode"><button class="pb" id="pModeT">Timer</button><button class="pb" id="pModeC">Cronômetro</button></div>
+  <div class="w" id="wRad"><div class="wt">Rádio<span class="hint dim"></span></div><div class="wb rlay">
+    <div class="rlist"><div id="pGen"></div><div id="pSta"></div></div>
+    <div class="rplay"><div id="pRName"></div><div id="pRState" class="dim"></div>
+      <div class="prow"><button class="pb round" id="pPrev">⏮</button><button class="pb round main" id="pPlay">▶</button><button class="pb round" id="pNext">⏭</button></div>
+      <div class="vrow"><button class="pb round sm" id="pVolDn">−</button><div class="volbar"><i id="pVolBar"></i></div><button class="pb round sm" id="pVolUp">+</button></div>
+      <button class="pb" id="pSleepB"></button></div></div></div>
+  <div class="w" id="wTim"><div class="wt"><span id="pTimT" style="display:none">Timer</span><div class="tmode"><button class="pb" id="pModeT">Timer</button><button class="pb" id="pModeC">Cronômetro</button></div><span class="hint dim"></span></div><div class="wb">
     <div id="pTim" class="big">25:00</div><div id="pTimLbl" class="dim">parado</div>
     <div class="prow" id="pTimPre"><button class="pb" data-m="5">5</button><button class="pb" data-m="10">10</button><button class="pb" data-m="25">25</button><button class="pb" data-m="50">50</button></div>
     <div class="prow" style="margin-top:1.2vmin"><button class="pb" id="pTimGo">▶ Iniciar</button><button class="pb" id="pTimPlus">+1 min</button><button class="pb" id="pTimRst">Zerar</button></div></div></div>
@@ -315,14 +334,18 @@ body.col #panel{opacity:1}
       <div class="it"><label>Cor personalizada</label><input type="color" id="cCustom" style="width:60px;height:36px;border:0;background:none"></div>
       <div class="card"><h3>☀ Dia</h3>
         <div class="it"><label>Brilho</label><input type="range" id="sBri" min="1" max="100"><span class="val" id="vBri"></span></div>
-        <p class="small">Painel colorido e claro (cores em ⚙ › Painel).</p>
+        <p class="small">Painel colorido e claro. Recomendado: 100%.</p>
+      </div>
+      <div class="card">
+        <h3>🌅 Amanhecer <label class="sw"><input type="checkbox" id="cDawn"><span></span></label></h3>
+        <p class="small">Quando o Dormir termina, a tela clareia aos poucos durante 1 hora até o brilho do dia (padrão: 6h → 7h).</p>
       </div>
       <div class="card">
         <h3>🌆 Meia-luz <label class="sw"><input type="checkbox" id="cEve"><span></span></label></h3>
         <div class="it"><label>Começa às</label><input type="time" id="tEs"></div>
         <div class="it"><label>Termina</label><span class="val" id="vEveEnd" style="min-width:0"></span></div>
-        <div class="it"><label>Brilho</label><input type="range" id="sEBri" min="1" max="100"><span class="val" id="vEBri"></span></div>
-        <p class="small">A tela escurece, mas o painel continua igual.</p>
+        <div class="it"><label>Brilho no fim</label><input type="range" id="sEBri" min="1" max="100"><span class="val" id="vEBri"></span></div>
+        <p class="small">A tela vai escurecendo aos poucos, do brilho do dia até este valor. O painel continua igual.</p>
       </div>
       <div class="card">
         <h3>🌙 Dormir <label class="sw"><input type="checkbox" id="cNight"><span></span></label></h3>
@@ -416,7 +439,7 @@ body.col #panel{opacity:1}
           <tr><td>🌙 Dormir (quadro Rádio)</td><td>Para dormir: desliga a rádio sozinha. Cada toque muda o tempo: 15, 30, 45, 60, 90, 120 min e desligado. O volume abaixa devagar no final</td></tr>
           <tr><td>⚙ (canto do Painel)</td><td>Abre as configurações</td></tr>
           <tr><td>Quadro Timer / Cronômetro</td><td>Timer: contagem regressiva para o forno ou o fogão (5, 10, 25 ou 50 min, +1 min), apita no final. Cronômetro: conta o tempo para cima. Os dois correm ao mesmo tempo. Não mexem na rádio</td></tr>
-          <tr><td>Luz e horários</td><td>☀ Dia: claro e colorido. 🌆 Meia-luz (padrão 18h às 23h): a tela escurece. 🌙 Dormir (padrão 23h às 7h): só o relógio grande e a data, brilho 15%, sem cores. Tudo em ⚙ › Luz e horários</td></tr>
+          <tr><td>Luz e horários</td><td>Automático o dia todo: 🌅 6h às 7h clareia aos poucos · ☀ 7h às 18h brilho 100% · 🌆 18h às 23h escurece aos poucos · 🌙 23h às 6h só o relógio grande e a data, brilho 15%, sem cores. Tudo ajustável em ⚙ › Luz e horários</td></tr>
           <tr><td>Economia de bateria</td><td>Se o app pedir, toque em "Liberar agora" e depois em Permitir. Sem isso, o Samsung pode fechar o app e o alarme não tocar. Também dá para fazer em ⚙ › Sobre</td></tr>
           <tr><td>Quadro Fotos</td><td>Mostra as fotos de uma pasta do aparelho, trocando sozinho (tempo em ⚙ › Painel › Fotos). Ampliado, fica em tela cheia; deslize para o lado para passar a foto</td></tr>
           <tr><td>Quadro Alarmes</td><td>Liga e desliga os 3 alarmes com um toque. Ampliado, dá para mudar a hora e os dias. Rádio do alarme e soneca ficam em ⚙ › Alarmes</td></tr>
@@ -480,7 +503,7 @@ body.col #panel{opacity:1}
 'use strict';
 const $=id=>document.getElementById(id);
 const BRIDGE=window.AndroidApp||null;
-const APP_VERSION='2.1';
+const APP_VERSION='2.2';
 const MOON='<svg class=ic viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>',BELL='<svg class=ic viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8a2.5 2.5 0 0 0 2.4 2zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>';
 
 /* ---------- configurações ---------- */
@@ -494,7 +517,6 @@ const RADIOS_DEF=[
  {k:'MIX',n:'Mix FM 106.3',g:'Brasil',u:'https://playerservices.streamtheworld.com/api/livestream-redirect/MIXFM_SAOPAULOAAC_SC'},
  {k:'TRNS',n:'Transamérica 100.1',g:'Brasil',u:'https://playerservices.streamtheworld.com/api/livestream-redirect/RT_SPAAC_SC'},
  {k:'ANT1',n:'Antena 1 94.5',g:'Flashback',u:'http://antena1.newradio.it/stream2'},
- {k:'BTWN',n:'Boystown Live Chicago',g:'DJ/Dance',u:'https://boystownlive.com/audio/btl.mp3?v=2'},
  {k:'JPFLN',n:'Jovem Pan FM Florianópolis',g:'DJ/Dance',u:'https://live.paineldj.com.br/proxy/jfloripa?mp=/stream'},
  {k:'FLASH',n:'Flash Hits · dance 80/90',g:'DJ/Dance',u:'https://radio.flashhits.com.br/mp3'},
  {k:'MAGIC',n:'Magic Party Mix · Romênia',g:'DJ/Dance',u:'https://live.magicfm.ro/magic.party.mix'},
@@ -508,19 +530,46 @@ const RADIOS_DEF=[
  {k:'ROCK',n:'181.FM The Rock · EUA',g:'Rock',u:'https://listen.181fm.com/181-hardrock_128k.mp3'},
  {k:'KICK',n:"181.FM Kickin' Country",g:'Country',u:'https://listen.181fm.com/181-kickincountry_128k.mp3'},
  {k:'C90S',n:"181.FM 90's Country",g:'Country',u:'https://listen.181fm.com/181-90scountry_128k.mp3'},
- {k:'OTLW',n:'Outlaw Country · Texas',g:'Country',u:'https://r.bgp.rodeo/listen/outlaw/radio.mp3'}
+ {k:'OTLW',n:'Outlaw Country · Texas',g:'Country',u:'https://r.bgp.rodeo/listen/outlaw/radio.mp3'},
+ {k:'EAGL',n:'181.FM The Eagle · classic rock',g:'Rock',u:'https://listen.181fm.com/181-eagle_128k.mp3'},
+ {k:'R181',n:'181.FM Rock 181',g:'Rock',u:'https://listen.181fm.com/181-rock_128k.mp3'},
+ {k:'HAIR',n:'181.FM 80s Hair Band',g:'Rock',u:'https://listen.181fm.com/181-hairband_128k.mp3'},
+ {k:'BUZZ',n:'181.FM The Buzz · alt rock',g:'Rock',u:'https://listen.181fm.com/181-buzz_128k.mp3'},
+ {k:'YCHT',n:'181.FM Yacht Rock',g:'Rock',u:'https://listen.181fm.com/181-yachtrock_128k.mp3'},
+ {k:'HWY',n:'181.FM Highway 181 · country',g:'Country',u:'https://listen.181fm.com/181-highway_128k.mp3'},
+ {k:'REAL',n:'181.FM Real Country',g:'Country',u:'https://listen.181fm.com/181-realcountry_128k.mp3'},
+ {k:'C80S',n:"181.FM 80's Country",g:'Country',u:'https://listen.181fm.com/181-80scountry_128k.mp3'},
+ {k:'BOOT',n:'SomaFM Boot Liquor · americana',g:'Country',u:'https://ice1.somafm.com/bootliquor-320-mp3'},
+ {k:'A80S',n:"181.FM Awesome 80's",g:'Flashback',u:'https://listen.181fm.com/181-awesome80s_128k.mp3'},
+ {k:'L80S',n:"181.FM Lite 80's",g:'Flashback',u:'https://listen.181fm.com/181-lite80s_128k.mp3'},
+ {k:'S90S',n:"181.FM Star 90's",g:'Flashback',u:'https://listen.181fm.com/181-star90s_128k.mp3'},
+ {k:'S70S',n:'181.FM Super 70s',g:'Flashback',u:'https://listen.181fm.com/181-70s_128k.mp3'},
+ {k:'OLDS',n:'181.FM Good Time Oldies',g:'Flashback',u:'https://listen.181fm.com/181-greatoldies_128k.mp3'},
+ {k:'U80S',n:'SomaFM Underground 80s',g:'Flashback',u:'https://ice1.somafm.com/u80s-256-mp3'},
+ {k:'D90S',n:"181.FM 90's Dance",g:'DJ/Dance',u:'https://listen.181fm.com/181-90sdance_128k.mp3'},
+ {k:'E93',n:'181.FM Energy 93 · euro dance',g:'DJ/Dance',u:'https://listen.181fm.com/181-energy93_128k.mp3'},
+ {k:'E98',n:'181.FM Energy 98 · dance',g:'DJ/Dance',u:'https://listen.181fm.com/181-energy98_128k.mp3'},
+ {k:'TRIP',n:'SomaFM The Trip · trance',g:'DJ/Dance',u:'https://ice1.somafm.com/thetrip-128-mp3'},
+ {k:'BEAT',n:'SomaFM Beat Blender · house',g:'DJ/Dance',u:'https://ice1.somafm.com/beatblender-128-mp3'},
+ {k:'RPMN',n:'Radio Paradise · Main Mix (alta qualidade)',g:'Rock',u:'https://stream.radioparadise.com/mp3-320'},
+ {k:'RPRK',n:'Radio Paradise · Rock Mix (alta qualidade)',g:'Rock',u:'https://stream.radioparadise.com/rock-320'},
+ {k:'RPML',n:'Radio Paradise · Mellow Mix (alta qualidade)',g:'Flashback',u:'https://stream.radioparadise.com/mellow-320'}
 ];
 const GENRES=['DJ/Dance','Flashback','Rock','Country','Brasil','Notícias'];
 const mkAlarm=t=>({on:false,time:t,days:[0,1,1,1,1,1,0],src:'beep',vol:80,ramp:60,snooze:5});
 const DEF={font:'led',size:70,dateSize:40,sec:true,date:true,week:true,h24:true,sep:'.',drift:1,ghost:false,
-  color:'#ffb347',bri:50,night:true,ns:'23:00',ne:'07:00',nbri:15,eve:true,es:'18:00',ebri:40,ncolor:'#ff4d4d',
+  color:'#ffb347',bri:100,night:true,ns:'23:00',ne:'06:00',nbri:15,eve:true,es:'18:00',ebri:20,dawn:true,ncolor:'#ff4d4d',
   vol:70,last:'DIAR',sleepDef:30,startPanel:false,pcolor:true,nightClock:true,page:0,
   widgets:{clk:1,wx:1,rad:1,tim:1,alm:1,fot:1},photoSec:10,photoRand:true,photoFit:'contain',city:{n:'Ribeirão Preto',lat:-21.1775,lon:-47.8103},radios:RADIOS_DEF,alarms:[mkAlarm('06:30'),mkAlarm('07:00'),mkAlarm('08:00')]};
 let S;
 function load(){try{S=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(localStorage.getItem('rrd')||'{}'))}catch(e){S=JSON.parse(JSON.stringify(DEF))}
   if(S.widgets&&S.widgets.alm===undefined){S.widgets.alm=1;delete S.widgets.not}
   if(S.widgets&&S.widgets.fot===undefined){S.widgets.fot=1;delete S.widgets.dev}
-  if(S.lightV!==2){Object.assign(S,{night:true,ns:'23:00',ne:'07:00',nbri:15,eve:true,es:'18:00',ebri:40,nightClock:true,lightV:2});
+  if(S.lightV!==3){Object.assign(S,{bri:100,ns:'23:00',ne:'06:00',nbri:15,eve:true,es:'18:00',ebri:20,dawn:true,night:true,nightClock:true,lightV:3});
+    if(Array.isArray(S.radios)){S.radios=S.radios.filter(r=>r.k!=='BTWN');const have=new Set(S.radios.map(r=>r.k));
+      RADIOS_DEF.forEach(r=>{if(!have.has(r.k)&&/181fm|somafm|radioparadise/.test(r.u))S.radios.push(JSON.parse(JSON.stringify(r)))})}
+    S.lightV2done=1;setTimeout(save,500)}
+  if(false){Object.assign(S,{night:true,ns:'23:00',ne:'07:00',nbri:15,eve:true,es:'18:00',ebri:40,nightClock:true,lightV:2});
     if(S.radios&&!S.radios.some(r=>r.k==='BTWN'))S.radios.push({k:'BTWN',n:'Boystown Live Chicago',u:'https://boystownlive.com/audio/btl.mp3?v=2'});setTimeout(save,500)}delete S.notes;
   if(!Array.isArray(S.radios)||!S.radios.length)S.radios=JSON.parse(JSON.stringify(RADIOS_DEF));
   if(S.radV!==3){S.radios.forEach(r=>{if(r.g===undefined){const d=RADIOS_DEF.find(x=>x.k===r.k);r.g=d?d.g:''}});
@@ -634,12 +683,19 @@ function drift(){
 const toMin=t=>{const[a,b]=t.split(':').map(Number);return a*60+b};
 function isNight(d=new Date()){if(!S.night)return false;const m=d.getHours()*60+d.getMinutes(),a=toMin(S.ns),b=toMin(S.ne);return a<b?(m>=a&&m<b):(m>=a||m<b)}
 function lightNow(){if(!$('lightNow'))return;$('vEveEnd').textContent=S.night?'às '+S.ns+' (quando começa o Dormir)':'às '+S.ne;
-  $('lightNow').textContent='Agora: '+(isNight()?'🌙 Dormir':isEve()?'🌆 Meia-luz':'☀ Dia')+' · brilho '+curBri()+'%'}
+  $('lightNow').textContent='Agora: '+(isNight()?'🌙 Dormir':isDawn()?'🌅 Amanhecer':isEve()?'🌆 Meia-luz':'☀ Dia')+' · brilho '+curBri()+'%'}
 function isEve(d=new Date()){if(!S.eve||isNight(d))return false;const m=d.getHours()*60+d.getMinutes(),a=toMin(S.es),b=S.night?toMin(S.ns):toMin(S.ne);return a<b?(m>=a&&m<b):(m>=a||m<b)}
 let alarmBoost=false;
-function curBri(){return alarmBoost?Math.max(70,S.bri):(isNight()?S.nbri:isEve()?S.ebri:S.bri)}
+const nowMin=(d=new Date())=>d.getHours()*60+d.getMinutes()+d.getSeconds()/60;
+function frac(a,b,m){const len=(b-a+1440)%1440||1440;return Math.max(0,Math.min(1,((m-a+1440)%1440)/len))}
+function isDawn(d=new Date()){if(!S.dawn||!S.night||isNight(d))return false;return ((nowMin(d)-toMin(S.ne))+1440)%1440<60}
+function curBri(){if(alarmBoost)return Math.max(70,S.bri);const d=new Date(),m=nowMin(d);
+  if(isNight(d))return S.nbri;
+  if(isDawn(d))return Math.round(S.nbri+(S.bri-S.nbri)*(((m-toMin(S.ne))+1440)%1440)/60);
+  if(isEve(d)){const b=S.night?toMin(S.ns):toMin(S.ne);return Math.round(S.bri+(S.ebri-S.bri)*frac(toMin(S.es),b,m))}
+  return S.bri}
 function setCurBri(v){if(isNight())S.nbri=v;else if(isEve())S.ebri=v;else S.bri=v}
-const briName=()=>isNight()?'Brilho (dormir)':isEve()?'Brilho (meia-luz)':'Brilho';
+const briName=()=>isNight()?'Brilho (dormir)':isDawn()?'Brilho (amanhecer)':isEve()?'Brilho (meia-luz)':'Brilho';
 let lastScreen=-1;
 function applyLook(){
   const night=isNight()&&!alarmBoost,b=curBri()/100;
@@ -788,7 +844,7 @@ let hudT;function hud(t,v,pct){$('hudT').textContent=t+': '+v;$('hudB').parentNo
 const pts=new Map();let g0=null;
 const stage=document.body;
 stage.addEventListener('pointerdown',e=>{
-  lastTouch=Date.now();if(e.target.closest('#ctl .row,#cfg,#alarm,#panel button,#panel input,#pCfg')||(fullId==='wRad'&&e.target.closest('#pSta,#pGen')))return;
+  lastTouch=Date.now();if(e.target.closest('#ctl .row,#cfg,#alarm,#panel button,#panel input,#pCfg')||e.target.closest('#pSta,#pGen,#wRad .vrow'))return;
   pts.set(e.pointerId,{x:e.clientX,y:e.clientY});unlockAudio();wake();
   if(pts.size===1)g0={el:e.target.closest('.w'),type:'tap',x:e.clientX,y:e.clientY,t:Date.now(),side:e.clientX<innerWidth/2?'L':'R',bri:curBri(),vol:S.vol};
   else if(pts.size===2){const[a,b]=[...pts.values()];g0={type:'pinch',d:Math.hypot(a.x-b.x,a.y-b.y),size:S.size};}
@@ -845,7 +901,7 @@ function fillCfg(){
   mkCols($('colBox'),'color');mkCols($('ncolBox'),'ncolor',true);
   $('cCustom').value=S.color;$('cCustom').oninput=e=>{S.color=e.target.value;save();applyLook()};
   bindRange('sBri','bri','vBri','%',applyLook);bindRange('sNBri','nbri','vNBri','%',applyLook);
-  bindCheck('cNight','night',()=>{applyLook();lightNow()});bindCheck('cEve','eve',()=>{applyLook();lightNow()});
+  bindCheck('cNight','night',()=>{applyLook();lightNow()});bindCheck('cEve','eve',()=>{applyLook();lightNow()});bindCheck('cDawn','dawn',()=>{applyLook();lightNow()});
   bindRange('sEBri','ebri','vEBri','%',applyLook);
   $('tEs').value=S.es;$('tEs').onchange=e=>{S.es=e.target.value;save();applyLook();lightNow()};lightNow();
   $('tNs').value=S.ns;$('tNe').value=S.ne;$('tNs').onchange=e=>{S.ns=e.target.value;save();applyLook();lightNow()};$('tNe').onchange=e=>{S.ne=e.target.value;save();applyLook();lightNow()};
@@ -952,14 +1008,15 @@ $('wClk').onclick=()=>setPage(0,true);
 const STC=['#e53935','#fb8c00','#f9a825','#43a047','#00acc1','#1e88e5','#5e35b1','#d81b60','#6d4c41','#00897b'];
 let staKey='';function paintSta(){const F=fullId==='wRad';const gs=[...new Set(S.radios.map(r=>r.g).filter(Boolean))].sort((x,y)=>{const i=GENRES.indexOf(x),j=GENRES.indexOf(y);return (i<0?99:i)-(j<0?99:j)});
   if(S.radF&&!gs.includes(S.radF))S.radF='';
-  const k=S.radios.map(r=>r.k+r.n+r.g).join()+'|'+playing+'|'+fullId+'|'+S.radF;if(k===staKey)return;staKey=k;const box=$('pSta'),gb=$('pGen');box.innerHTML='';gb.innerHTML='';
-  box.classList.toggle('tiles',F);gb.style.display=F&&gs.length>1?'':'none';
-  if(F&&gs.length>1)['',...gs].forEach(g=>{const c=document.createElement('button');c.className='gch'+((S.radF||'')===g?' on':'');
-    c.textContent=g?g+' ('+S.radios.filter(r=>r.g===g).length+')':'Todas ('+S.radios.length+')';c.onclick=()=>{S.radF=g;save();paintSta()};gb.appendChild(c)});
-  S.radios.forEach((r,i)=>{if(F&&S.radF&&r.g!==S.radF)return;const x=document.createElement('button');x.className='pb'+(playing===r.k?' on':'');x.title=r.n;x.style.setProperty('--sc',STC[i%STC.length]);
-    if(F){x.innerHTML=`<b>${esc(r.n)}</b><small>${playing===r.k?'♪ tocando':esc(r.g||'')}</small>`}else x.textContent=r.k;
+  const k=S.radios.map(r=>r.k+r.n+r.g).join()+'|'+playing+'|'+F+'|'+S.radF;if(k===staKey)return;staKey=k;const box=$('pSta'),gb=$('pGen');box.innerHTML='';gb.innerHTML='';
+  gb.style.display=gs.length>1?'':'none';
+  if(gs.length>1)['',...gs].forEach(g=>{const c=document.createElement('button');c.className='gch'+((S.radF||'')===g?' on':'');
+    c.textContent=g?(F?g+' ('+S.radios.filter(r=>r.g===g).length+')':g):(F?'Todas ('+S.radios.length+')':'Todas');c.onclick=()=>{S.radF=g;save();delete box.dataset.sc;paintSta()};gb.appendChild(c)});
+  S.radios.forEach((r,i)=>{if(S.radF&&r.g!==S.radF)return;const x=document.createElement('button');x.className='ri'+(playing===r.k?' on':'');x.title=r.n;x.style.setProperty('--sc',STC[i%STC.length]);
+    x.innerHTML=`<i></i><span>${esc(r.n)}</span>${F?`<small>${playing===r.k?'♪ tocando':esc(r.g||'')}</small>`:(playing===r.k?'<small>♪</small>':'')}`;
     x.onclick=()=>{playing===r.k?stopRadio():playRadio(r.k);paintPanel()};box.appendChild(x)});
-  if(F){const on=box.querySelector('.on');if(on&&on.scrollIntoView&&!box.dataset.sc){box.dataset.sc=1;on.scrollIntoView({block:'nearest'})}}else delete box.dataset.sc}
+  const on=box.querySelector('.on');if(on&&!box.dataset.sc){box.dataset.sc=1;setTimeout(()=>{try{const t=on.offsetTop-box.offsetTop-box.clientHeight/3;box.scrollTop=Math.max(0,t)}catch(e){}},30)}}
+$('pPrev').onclick=()=>stepRadio(-1);$('pNext').onclick=()=>stepRadio(1);
 $('pSleepB').onclick=()=>{$('bSleep').click();paintPanel()};
 // timer (contagem regressiva) e cronômetro
 let tim={dur:25*60,left:25*60,end:0,run:false,ring:0},cro={run:false,t0:0,acc:0},tmode='tim';
@@ -1044,7 +1101,7 @@ function paintPanel(full){
   const r=S.radios.find(x=>x.k===(playing||S.last))||S.radios[0];
   $('pRName').textContent=r?r.n:'—';$('pRState').textContent=playing?(radioState||'tocando agora'):'parada';
   $('pPlay').textContent=playing?'■':'▶';$('pPlay').classList.toggle('on',!!playing);
-  const rem=sleepEnd?Math.ceil((sleepEnd-Date.now())/60000):0;$('pSleepB').innerHTML=MOON+(rem?rem+' min':'Dormir');$('pSleepB').classList.toggle('on',!!rem);
+  const rem=sleepEnd?Math.ceil((sleepEnd-Date.now())/60000):0;$('pSleepB').innerHTML=MOON+(rem?'desliga em '+rem+' min':'Dormir');$('pSleepB').classList.toggle('on',!!rem);
   $('pVolBar').style.width=S.vol+'%';paintSta();
   if(full){paintWx();paintAlm();paintTim()}
 }
