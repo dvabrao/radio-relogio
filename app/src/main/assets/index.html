@@ -156,6 +156,11 @@ body.pnl #stage,body.pnl #ind{display:none}
 .rlist{display:flex;flex-direction:column;min-height:0;min-width:0}
 #wRad #pGen{display:flex;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;gap:calc(.8*var(--u));margin:0 0 calc(1*var(--u));flex:0 0 auto;scrollbar-width:none}
 #wRad #pGen .gch{flex:0 0 auto;font-size:calc(2.3*var(--u))}
+#wRad.full #pGen{flex-wrap:wrap;overflow:visible}
+#wRad .gsel{width:100%;font-family:inherit;font-size:calc(2.6*var(--u));padding:calc(.8*var(--u)) calc(1.2*var(--u));border-radius:calc(1.4*var(--u));
+  background:#161616;color:var(--c);border:1px solid #2a2a2a;cursor:pointer}
+body.col #wRad .gsel{background:rgba(255,255,255,.2);color:#fff;border-color:rgba(255,255,255,.35)}
+#wRad .gsel option{color:#222;background:#fff}
 #pSta{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:calc(.7*var(--u));touch-action:pan-y;padding-right:calc(.4*var(--u))}
 #pSta .ri{display:flex;align-items:center;gap:calc(1.2*var(--u));width:100%;text-align:left;font-family:inherit;cursor:pointer;
   border-radius:calc(1.4*var(--u));padding:calc(1*var(--u)) calc(1.4*var(--u));font-size:calc(2.9*var(--u));min-height:calc(6.6*var(--u));
@@ -503,7 +508,7 @@ body.col #panel{opacity:1}
 'use strict';
 const $=id=>document.getElementById(id);
 const BRIDGE=window.AndroidApp||null;
-const APP_VERSION='2.2';
+const APP_VERSION='2.3';
 const MOON='<svg class=ic viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>',BELL='<svg class=ic viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8a2.5 2.5 0 0 0 2.4 2zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>';
 
 /* ---------- configurações ---------- */
@@ -844,7 +849,7 @@ let hudT;function hud(t,v,pct){$('hudT').textContent=t+': '+v;$('hudB').parentNo
 const pts=new Map();let g0=null;
 const stage=document.body;
 stage.addEventListener('pointerdown',e=>{
-  lastTouch=Date.now();if(e.target.closest('#ctl .row,#cfg,#alarm,#panel button,#panel input,#pCfg')||e.target.closest('#pSta,#pGen,#wRad .vrow'))return;
+  lastTouch=Date.now();if(e.target.closest('#ctl .row,#cfg,#alarm,#panel button,#panel input,#pCfg')||e.target.closest('#pSta,#pGen,#wRad .vrow,select'))return;
   pts.set(e.pointerId,{x:e.clientX,y:e.clientY});unlockAudio();wake();
   if(pts.size===1)g0={el:e.target.closest('.w'),type:'tap',x:e.clientX,y:e.clientY,t:Date.now(),side:e.clientX<innerWidth/2?'L':'R',bri:curBri(),vol:S.vol};
   else if(pts.size===2){const[a,b]=[...pts.values()];g0={type:'pinch',d:Math.hypot(a.x-b.x,a.y-b.y),size:S.size};}
@@ -1010,7 +1015,10 @@ let staKey='';function paintSta(){const F=fullId==='wRad';const gs=[...new Set(S
   if(S.radF&&!gs.includes(S.radF))S.radF='';
   const k=S.radios.map(r=>r.k+r.n+r.g).join()+'|'+playing+'|'+F+'|'+S.radF;if(k===staKey)return;staKey=k;const box=$('pSta'),gb=$('pGen');box.innerHTML='';gb.innerHTML='';
   gb.style.display=gs.length>1?'':'none';
-  if(gs.length>1)['',...gs].forEach(g=>{const c=document.createElement('button');c.className='gch'+((S.radF||'')===g?' on':'');
+  if(gs.length>1&&!F){const sel=document.createElement('select');sel.className='gsel';
+    ['',...gs].forEach(g=>{const o=document.createElement('option');o.value=g;o.textContent=(g||'Todos os estilos')+' ('+(g?S.radios.filter(r=>r.g===g).length:S.radios.length)+')';if((S.radF||'')===g)o.selected=true;sel.appendChild(o)});
+    sel.onchange=()=>{S.radF=sel.value;save();delete box.dataset.sc;paintSta()};gb.appendChild(sel)}
+  else if(gs.length>1)['',...gs].forEach(g=>{const c=document.createElement('button');c.className='gch'+((S.radF||'')===g?' on':'');
     c.textContent=g?(F?g+' ('+S.radios.filter(r=>r.g===g).length+')':g):(F?'Todas ('+S.radios.length+')':'Todas');c.onclick=()=>{S.radF=g;save();delete box.dataset.sc;paintSta()};gb.appendChild(c)});
   S.radios.forEach((r,i)=>{if(S.radF&&r.g!==S.radF)return;const x=document.createElement('button');x.className='ri'+(playing===r.k?' on':'');x.title=r.n;x.style.setProperty('--sc',STC[i%STC.length]);
     x.innerHTML=`<i></i><span>${esc(r.n)}</span>${F?`<small>${playing===r.k?'♪ tocando':esc(r.g||'')}</small>`:(playing===r.k?'<small>♪</small>':'')}`;
