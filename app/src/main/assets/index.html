@@ -547,7 +547,7 @@ body.col #panel{opacity:1}
 'use strict';
 const $=id=>document.getElementById(id);
 const BRIDGE=window.AndroidApp||null;
-const APP_VERSION='2.5';
+const APP_VERSION='2.6';
 const MOON='<svg class=ic viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>',BELL='<svg class=ic viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8a2.5 2.5 0 0 0 2.4 2zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>';
 
 /* ---------- configurações ---------- */
@@ -1221,14 +1221,14 @@ window.__rrBattery=()=>{const was=$('batAsk').classList.contains('show');if(batS
 
 /* ---------- visualizador de áudio ---------- */
 const VN=48,lv=new Float32Array(VN),pk=new Float32Array(VN);let vizReal=false,vizRAF=0,lastVF=0,beatAvg=0,lastFlash=0,flashHue=0;
-function vizSource(t){let src=null;
-  if(NATIVE&&playing&&BRIDGE.vizBands){try{const s=BRIDGE.vizBands();if(s){const a=s.split(',');if(a.length>=VN){src=a.map(v=>v/100)}}}catch(e){}}
+function vizSource(t){let src=null;const audible=!!playing&&!radioState&&(NATIVE||(!au.paused&&au.readyState>=3));
+  if(NATIVE&&audible&&BRIDGE.vizBands){try{const s=BRIDGE.vizBands();if(s){const a=s.split(',');if(a.length>=VN){src=a.map(v=>v/100)}}}catch(e){}}
   vizReal=!!src;
   for(let i=0;i<VN;i++){let v;
     if(src)v=src[i];
     else{const f=i/VN,beat=Math.pow(Math.max(0,Math.sin(t*2*Math.PI*2.05)),12),b2=Math.pow(Math.max(0,Math.sin(t*2*Math.PI*2.05+Math.PI)),18);
       v=(1-f)*.55*beat+.25*b2*(f>.3&&f<.7?1:.4)+.18*Math.abs(Math.sin(t*3.1+i*.7))*(.6+.4*Math.sin(t*.9+i))+.12*Math.random()*(1-f*.5)}
-    v=playing?Math.min(1,v):0.03;lv[i]+=(v-lv[i])*(v>lv[i]?.6:.14);pk[i]=Math.max(pk[i]-.008,lv[i])}}
+    v=audible?Math.min(1,v):0;lv[i]+=(v-lv[i])*(v>lv[i]?.6:.14);pk[i]=Math.max(pk[i]-.008,lv[i])}}
 function vfit(c){const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),W=Math.round(r.width*d),H=Math.round(r.height*d);if(!W||!H)return null;if(c.width!==W||c.height!==H){c.width=W;c.height=H}return [W,H,d]}
 const VCOL=['#ffd54f','#ff7043','#ec407a','#ab47bc','#42a5f5','#26c6da','#66bb6a'];
 function vgrad(x,w){const g=x.createLinearGradient(0,0,w,0);VCOL.forEach((c,i)=>g.addColorStop(i/(VCOL.length-1),c));return g}
@@ -1246,7 +1246,7 @@ function vdraw(c,style,soft){const f=vfit(c);if(!f)return;const [w,h,d]=f,x=c.ge
       x.strokeStyle=`hsl(${i/n*360},90%,65%)`;x.beginPath();x.moveTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0);x.lineTo(cx+Math.cos(a)*(r0+len),cy+Math.sin(a)*(r0+len));x.stroke()}
     x.globalAlpha=.9;x.fillStyle='rgba(255,255,255,.12)';x.beginPath();x.arc(cx,cy,r0*.9*(1+lv[1]*.12),0,7);x.fill()}
   x.globalAlpha=1}
-function strobe(){const fl=$('vfFlash');if(!S.strobe||!playing){fl.style.opacity=0;return}
+function strobe(){const fl=$('vfFlash');if(!S.strobe||!playing||radioState){fl.style.opacity=0;return}
   const e=(lv[0]+lv[1]+lv[2]+lv[3])/4;beatAvg=beatAvg*.94+e*.06;const now=performance.now();
   // no máximo 3 flashes por segundo (limite seguro para quem é sensível a luz piscando)
   if(e>beatAvg*1.35&&e>.35&&now-lastFlash>340){lastFlash=now;flashHue=(flashHue+57)%360;fl.style.transition='none';fl.style.background=`hsl(${flashHue},100%,60%)`;fl.style.opacity=.55;
