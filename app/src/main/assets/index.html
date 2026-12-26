@@ -422,7 +422,7 @@ body.col #panel{opacity:1}
       <div class="card"><h3>Visualizador da rádio</h3>
         <div class="it" style="display:block"><label>Estilo</label><div class="chips" id="vzBox" style="margin-top:8px"></div></div>
         <div class="it"><label>Estrobo no visualizador em tela cheia</label><label class="sw"><input type="checkbox" id="cStrobe"><span></span></label></div>
-        <p class="small">No player da rádio, toque no visualizador ou em "⤢ Visualizador" para ele ocupar a tela toda. O estrobo pisca com a batida, no máximo 3 vezes por segundo. Não use se alguém em casa for sensível a luz piscando. No app, para as barras seguirem a música é preciso permitir o microfone (nada é gravado). Na versão do computador as barras são animadas.</p>
+        <p class="small">"Sem visualizador" deixa o quadro limpo e mostra só o símbolo da rádio no player. No player da rádio, toque no visualizador ou em "⤢ Visualizador" para ele ocupar a tela toda. O estrobo pisca com a batida, no máximo 3 vezes por segundo. Não use se alguém em casa for sensível a luz piscando. No app, para as barras seguirem a música é preciso permitir o microfone (nada é gravado). Na versão do computador as barras são animadas.</p>
       </div>
       <div class="card"><h3>Fotos</h3>
         <div class="it"><label>Pasta</label><span id="phNow" class="val" style="min-width:0;text-align:right"></span></div>
@@ -547,7 +547,7 @@ body.col #panel{opacity:1}
 'use strict';
 const $=id=>document.getElementById(id);
 const BRIDGE=window.AndroidApp||null;
-const APP_VERSION='2.6';
+const APP_VERSION='2.7';
 const MOON='<svg class=ic viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>',BELL='<svg class=ic viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8a2.5 2.5 0 0 0 2.4 2zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>';
 
 /* ---------- configurações ---------- */
@@ -1194,7 +1194,7 @@ function fillPnl(){
   const wb=$('wBox');wb.innerHTML='';
   WIDGETS.forEach(([k,n])=>{const c=document.createElement('button');c.className='chip'+(S.widgets[k]?' on':'');c.textContent=n;
     c.onclick=()=>{S.widgets[k]=S.widgets[k]?0:1;save();c.classList.toggle('on');layoutPanel()};wb.appendChild(c)});
-  {const b=$('vzBox');b.innerHTML='';[['bars','Barras'],['wave','Onda'],['mirror','Espelho'],['circle','Círculo'],['line','Linha']].forEach(([v,n])=>{const c=document.createElement('button');c.className='chip'+((S.vizStyle||'bars')===v?' on':'');c.textContent=n;c.onclick=()=>{S.vizStyle=v;save();fillPnl()};b.appendChild(c)})}
+  {const b=$('vzBox');b.innerHTML='';[['bars','Barras'],['wave','Onda'],['mirror','Espelho'],['circle','Círculo'],['line','Linha'],['off','Sem visualizador']].forEach(([v,n])=>{const c=document.createElement('button');c.className='chip'+((S.vizStyle||'bars')===v?' on':'');c.textContent=n;c.onclick=()=>{S.vizStyle=v;if(v!=='off')S.vizLast=v;save();fillPnl()};b.appendChild(c)})}
   bindCheck('cStrobe','strobe');
   $('cityNow').textContent=S.city.n;fillFot();batStatus();
 }
@@ -1246,6 +1246,10 @@ function vdraw(c,style,soft){const f=vfit(c);if(!f)return;const [w,h,d]=f,x=c.ge
       x.strokeStyle=`hsl(${i/n*360},90%,65%)`;x.beginPath();x.moveTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0);x.lineTo(cx+Math.cos(a)*(r0+len),cy+Math.sin(a)*(r0+len));x.stroke()}
     x.globalAlpha=.9;x.fillStyle='rgba(255,255,255,.12)';x.beginPath();x.arc(cx,cy,r0*.9*(1+lv[1]*.12),0,7);x.fill()}
   x.globalAlpha=1}
+function vart(c){const f=vfit(c);if(!f)return;const [w,h,d]=f,x=c.getContext('2d');x.clearRect(0,0,w,h);
+  const i=Math.max(0,S.radios.findIndex(r=>r.k===(playing||S.last))),r=S.radios[i];if(!r)return;const R=Math.min(w,h)*.36,cx=w/2,cy=h/2;
+  x.fillStyle=STC[i%STC.length];x.beginPath();x.arc(cx,cy,R,0,7);x.fill();x.lineWidth=3*d;x.strokeStyle='rgba(255,255,255,.6)';x.stroke();
+  x.fillStyle='#fff';x.font=`800 ${Math.round(R*.7)}px system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(abbr(r.n),cx,cy+R*.04)}
 function strobe(){const fl=$('vfFlash');if(!S.strobe||!playing||radioState){fl.style.opacity=0;return}
   const e=(lv[0]+lv[1]+lv[2]+lv[3])/4;beatAvg=beatAvg*.94+e*.06;const now=performance.now();
   // no máximo 3 flashes por segundo (limite seguro para quem é sensível a luz piscando)
@@ -1255,18 +1259,19 @@ function vizLoop(t){vizRAF=0;const vf=$('vizFull').classList.contains('show');
   const miniOn=page===1&&S.widgets.rad&&!fullId&&!document.body.classList.contains('fotfull'),fullOn=page===1&&fullId==='wRad';
   if(!(vf||miniOn||fullOn))return;
   if(t-lastVF>=32){lastVF=t;vizSource(t/1000);const st=S.vizStyle||'bars';
-    if(vf){vdraw($('vFull'),st,false);strobe()}
-    else if(fullOn){if(rview==='list')vdraw($('vBar'),'bars',true);else vdraw($('vBig'),st,false)}
-    else if(miniOn)vdraw($('vMini'),st==='circle'?'mirror':st,true)}
+    const off=st==='off',fst=off?(S.vizLast||'bars'):st;
+    if(vf){vdraw($('vFull'),fst,false);strobe()}
+    else if(fullOn){if(rview==='list'){if(off){const c=$('vBar');c.getContext('2d').clearRect(0,0,c.width,c.height)}else vdraw($('vBar'),'bars',true)}else if(off)vart($('vBig'));else vdraw($('vBig'),st,false)}
+    else if(miniOn){if(off){const c=$('vMini');c.getContext('2d').clearRect(0,0,c.width,c.height)}else vdraw($('vMini'),st==='circle'?'mirror':st,true)}}
   vizRAF=requestAnimationFrame(vizLoop)}
 function vizKick(){if(!vizRAF)vizRAF=requestAnimationFrame(vizLoop)}
 let vfHide=0;function vfShowBar(){$('vfBar').classList.remove('hide');clearTimeout(vfHide);vfHide=setTimeout(()=>$('vfBar').classList.add('hide'),4000)}
-function paintVfBar(){document.querySelectorAll('#vfBar [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===(S.vizStyle||'bars')));$('vfStrobe').classList.toggle('on',!!S.strobe)}
+function paintVfBar(){const cur=S.vizStyle==='off'?(S.vizLast||'bars'):(S.vizStyle||'bars');document.querySelectorAll('#vfBar [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===cur));$('vfStrobe').classList.toggle('on',!!S.strobe)}
 function openVizFull(){$('vizFull').classList.add('show');paintVfBar();vfShowBar();micCheck();vizKick()}
 function closeVizFull(){$('vizFull').classList.remove('show');$('vfFlash').style.opacity=0;vizKick()}
 $('vfClose').onclick=e=>{e.stopPropagation();closeVizFull()};
 $('vizFull').onclick=e=>{if(e.target.closest('#vfBar'))return;vfShowBar()};
-document.querySelectorAll('#vfBar [data-z]').forEach(b=>b.onclick=e=>{e.stopPropagation();S.vizStyle=b.dataset.z;save();paintVfBar();vfShowBar()});
+document.querySelectorAll('#vfBar [data-z]').forEach(b=>b.onclick=e=>{e.stopPropagation();S.vizLast=b.dataset.z;if(S.vizStyle!=='off')S.vizStyle=b.dataset.z;save();paintVfBar();vfShowBar()});
 $('vfStrobe').onclick=e=>{e.stopPropagation();S.strobe=!S.strobe;save();paintVfBar();vfShowBar();hud('Estrobo',S.strobe?'ligado (pisca com a batida)':'desligado',null)};
 setInterval(vizKick,1000);
 
