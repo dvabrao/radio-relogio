@@ -11,6 +11,9 @@ import android.content.pm.ServiceInfo;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
+import android.media.audiofx.Visualizer;
+import android.content.pm.PackageManager;
+import android.Manifest;
 import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Handler;
@@ -31,6 +34,51 @@ public class RadioService extends Service {
     public static Listener listener;
 
     private MediaPlayer mp;
+    // ---------- visualizador de áudio (barras que seguem a música) ----------
+    private static RadioService inst;
+    private Visualizer viz;
+    public static volatile float[] bands = new float[48];
+    public static volatile long bandsAt = 0;
+
+    /** Liga o visualizador no player atual (precisa da permissão de microfone). */
+    public static void attachVisualizer() { RadioService s = inst; if (s != null) s.h.post(s::startViz); }
+
+    private void startViz() {
+        stopViz();
+        if (mp == null) return;
+        if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return;
+        try {
+            viz = new Visualizer(mp.getAudioSessionId());
+            int[] range = Visualizer.getCaptureSizeRange();
+            viz.setCaptureSize(Math.min(1024, range[1]));
+            if (Build.VERSION.SDK_INT >= 19) viz.setScalingMode(Visualizer.SCALING_MODE_NORMALIZED);
+            viz.setDataCaptureListener(new Visualizer.OnDataCaptureListener() {
+                @Override public void onWaveFormDataCapture(Visualizer v, byte[] w, int rate) { }
+                @Override public void onFftDataCapture(Visualizer v, byte[] fft, int rate) {
+                    int n = fft.length / 2; float[] out = new float[48];
+                    for (int b = 0; b < 48; b++) {
+                        // faixas em escala logarítmica, do grave ao agudo
+                        int lo = (int) Math.max(1, Math.round(Math.pow(n, b / 48.0)));
+                        int hi = (int) Math.max(lo + 1, Math.round(Math.pow(n, (b + 1) / 48.0)));
+                        float m = 0;
+                        for (int k = lo; k < hi && k < n; k++) {
+                            float re = fft[2 * k], im = fft[2 * k + 1];
+                            m = Math.max(m, (float) Math.hypot(re, im));
+                        }
+                        float db = (float) (20 * Math.log10(m + 1));
+                        out[b] = Math.max(0f, Math.min(1f, (db - 8f) / 32f));
+                    }
+                    bands = out; bandsAt = System.currentTimeMillis();
+                }
+            }, Math.min(Visualizer.getMaxCaptureRate(), 20000), false, true);
+            viz.setEnabled(true);
+        } catch (Throwable t) { viz = null; }
+    }
+
+    private void stopViz() {
+        if (viz != null) { try { viz.setEnabled(false); viz.release(); } catch (Throwable ignored) {} viz = null; }
+        bands = new float[48]; bandsAt = 0;
+    }
     private String url, name = "";
     private float volume = 0.7f;
     private int retries = 0;
@@ -39,6 +87,8 @@ public class RadioService extends Service {
     private final Handler h = new Handler(Looper.getMainLooper());
     private final Runnable sleepTask = this::fadeOutAndStop;
     private Runnable fadeTask;
+
+    @Override public void onCreate() { super.onCreate(); inst = this; }
 
     private void emit(final String s) { try { if (listener != null) listener.onRadioState(s); } catch (Exception ignored) {} }
 
@@ -121,7 +171,7 @@ public class RadioService extends Service {
             } else mp.setAudioStreamType(AudioManager.STREAM_MUSIC);
             mp.setDataSource(url);
             mp.setVolume(volume, volume);
-            mp.setOnPreparedListener(p -> { p.start(); retries = 0; emit("playing"); });
+            mp.setOnPreparedListener(p -> { p.start(); retries = 0; emit("playing"); startViz(); });
             mp.setOnErrorListener((p, what, extra) -> { retryLater(); return true; });
             mp.setOnCompletionListener(p -> retryLater()); // stream caiu
             mp.prepareAsync();
@@ -161,6 +211,7 @@ public class RadioService extends Service {
     private void releasePlayer() {
         h.removeCallbacksAndMessages(null);
         if (sleepEnd > 0) h.postDelayed(sleepTask, Math.max(0, sleepEnd - System.currentTimeMillis()));
+        stopViz();
         if (mp != null) {
             try { mp.reset(); } catch (Exception ignored) {}
             try { mp.release(); } catch (Exception ignored) {}
@@ -179,6 +230,7 @@ public class RadioService extends Service {
     }
 
     @Override public void onDestroy() {
+        stopViz(); if (inst == this) inst = null;
         url = null;
         releasePlayer();
         h.removeCallbacksAndMessages(null);

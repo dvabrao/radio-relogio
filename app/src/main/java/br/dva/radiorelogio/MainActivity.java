@@ -236,6 +236,20 @@ public class MainActivity extends Activity implements RadioService.Listener {
             });
         }
         @JavascriptInterface public String version() { return BuildConfigVersion.NAME; }
+        /** Visualizador: true se o app já tem a permissão de microfone. */
+        @JavascriptInterface public boolean micOk() {
+            return Build.VERSION.SDK_INT < 23 || checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+        }
+        @JavascriptInterface public void askMic() {
+            if (Build.VERSION.SDK_INT >= 23) runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 42));
+        }
+        /** 48 faixas de 0 a 1 (grave → agudo), ou "" se não houver som recente. */
+        @JavascriptInterface public String vizBands() {
+            if (System.currentTimeMillis() - RadioService.bandsAt > 600) return "";
+            float[] b = RadioService.bands; StringBuilder sb = new StringBuilder(260);
+            for (int i = 0; i < b.length; i++) { if (i > 0) sb.append(','); sb.append(Math.round(b[i] * 100)); }
+            return sb.toString();
+        }
         /** true quando o app já está fora da economia de bateria (Samsung: "Sem restrições"). */
         @JavascriptInterface public boolean batteryFree() {
             if (Build.VERSION.SDK_INT < 23) return true;
@@ -338,5 +352,14 @@ public class MainActivity extends Activity implements RadioService.Listener {
         if (RadioService.listener == this) RadioService.listener = null;
         if (web != null) web.destroy();
         super.onDestroy();
+    }
+
+    @Override public void onRequestPermissionsResult(int req, String[] perms, int[] res) {
+        super.onRequestPermissionsResult(req, perms, res);
+        if (req == 42) {
+            boolean ok = res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED;
+            if (ok) RadioService.attachVisualizer();
+            if (web != null) web.evaluateJavascript("window.__rrMic&&window.__rrMic(" + ok + ")", null);
+        }
     }
 }
