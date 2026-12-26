@@ -1,2 +1,2 @@
 package br.dva.radiorelogio;
-final class BuildConfigVersion { static final String NAME = "2.7"; }
+final class BuildConfigVersion { static final String NAME = "2.8"; }

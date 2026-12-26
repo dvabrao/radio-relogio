@@ -321,7 +321,7 @@ body.col #panel{opacity:1}
 </div>
 <button id="pCfg" title="Configurações">⚙</button>
 <div id="vizFull"><canvas id="vFull"></canvas><div id="vfFlash"></div><div id="vfName"></div>
-  <div id="vfBar"><button data-z="bars">Barras</button><button data-z="wave">Onda</button><button data-z="mirror">Espelho</button><button data-z="circle">Círculo</button><button data-z="line">Linha</button>
+  <div id="vfBar"><button data-z="bars">Barras</button><button data-z="wave">Onda</button><button data-z="mirror">Espelho</button><button data-z="circle">Círculo</button><button data-z="line">Linha</button><button id="vfOff">⊘ Sem visualizador</button>
     <span class="sp"></span><button id="vfStrobe">⚡ Estrobo</button><button id="vfPlay">■</button><button id="vfClose">✕ Fechar</button></div></div>
 <div id="hud"><div id="hudT"></div><div class="bar"><i id="hudB"></i></div></div>
 
@@ -547,7 +547,7 @@ body.col #panel{opacity:1}
 'use strict';
 const $=id=>document.getElementById(id);
 const BRIDGE=window.AndroidApp||null;
-const APP_VERSION='2.7';
+const APP_VERSION='2.8';
 const MOON='<svg class=ic viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>',BELL='<svg class=ic viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8a2.5 2.5 0 0 0 2.4 2zm7-6V11a7 7 0 0 0-5.5-6.8V3.5a1.5 1.5 0 0 0-3 0v.7A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>';
 
 /* ---------- configurações ---------- */
@@ -1266,12 +1266,13 @@ function vizLoop(t){vizRAF=0;const vf=$('vizFull').classList.contains('show');
   vizRAF=requestAnimationFrame(vizLoop)}
 function vizKick(){if(!vizRAF)vizRAF=requestAnimationFrame(vizLoop)}
 let vfHide=0;function vfShowBar(){$('vfBar').classList.remove('hide');clearTimeout(vfHide);vfHide=setTimeout(()=>$('vfBar').classList.add('hide'),4000)}
-function paintVfBar(){const cur=S.vizStyle==='off'?(S.vizLast||'bars'):(S.vizStyle||'bars');document.querySelectorAll('#vfBar [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===cur));$('vfStrobe').classList.toggle('on',!!S.strobe)}
+function paintVfBar(){const cur=S.vizStyle||'bars';document.querySelectorAll('#vfBar [data-z]').forEach(b=>b.classList.toggle('on',b.dataset.z===cur));$('vfStrobe').classList.toggle('on',!!S.strobe)}
 function openVizFull(){$('vizFull').classList.add('show');paintVfBar();vfShowBar();micCheck();vizKick()}
 function closeVizFull(){$('vizFull').classList.remove('show');$('vfFlash').style.opacity=0;vizKick()}
 $('vfClose').onclick=e=>{e.stopPropagation();closeVizFull()};
 $('vizFull').onclick=e=>{if(e.target.closest('#vfBar'))return;vfShowBar()};
-document.querySelectorAll('#vfBar [data-z]').forEach(b=>b.onclick=e=>{e.stopPropagation();S.vizLast=b.dataset.z;if(S.vizStyle!=='off')S.vizStyle=b.dataset.z;save();paintVfBar();vfShowBar()});
+document.querySelectorAll('#vfBar [data-z]').forEach(b=>b.onclick=e=>{e.stopPropagation();S.vizLast=b.dataset.z;S.vizStyle=b.dataset.z;save();paintVfBar();vfShowBar()});
+$('vfOff').onclick=e=>{e.stopPropagation();if(S.vizStyle&&S.vizStyle!=='off')S.vizLast=S.vizStyle;S.vizStyle='off';save();closeVizFull();hud('Visualizador','desligado · volte em ⤢ Visualizador',null)};
 $('vfStrobe').onclick=e=>{e.stopPropagation();S.strobe=!S.strobe;save();paintVfBar();vfShowBar();hud('Estrobo',S.strobe?'ligado (pisca com a batida)':'desligado',null)};
 setInterval(vizKick,1000);
 
